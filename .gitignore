@@ -1,0 +1,16 @@
+# Lean 4
+.lake/
+build/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+dist/
+*.egg-info/
+
+# Benchmark outputs & local images
+results/
+*.png
+*.npy
+*.satg
