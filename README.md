@@ -1,6 +1,7 @@
 # Spectral Arithmetic Tensor Geometry (SATG)
 
 **Author:** Isamu K. Onishi (Independent Researcher, Japan; ORCID: `0009-0009-8467-1373`)  
+**Zenodo Archive DOI:** `10.5281/zenodo.25632951` (`v1.0.0`)  
 **Repository:** `https://github.com/ioio0024/spectral-arithmetic-tensor-geometry`
 
 Mechanized dual-metric algebraic boundaries in **Lean 4 (`v4.37.1`)** (**52 kernel-verified theorems**, `0 sorry`, zero custom axioms) and an oracle-free, memory-safe **native Rust codec suite (`satg_codec`)** spanning three complementary physical domains:

@@ -1,0 +1,36 @@
+{
+  "title": "Spectral Arithmetic Tensor Geometry (SATG): Mechanized Dual-Metric Boundaries in Lean 4 and Native Rust Codecs for 3D Modular Phase Video, Periodic-Boundary Molecular Dynamics, and Phase-Only Computer-Generated Holograms (v1.0.0)",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "publication_date": "2026-12-25",
+  "version": "1.0.0",
+  "doi": "10.5281/zenodo.25632951",
+  "access_right": "open",
+  "license": "cc-by-4.0",
+  "creators": [
+    {
+      "name": "Onishi, Isamu K.",
+      "affiliation": "Independent Researcher, Japan",
+      "orcid": "0009-0009-8467-1373"
+    }
+  ],
+  "keywords": [
+    "Arithmetic Tensor Geometry",
+    "Lean 4",
+    "Formal Verification",
+    "Phase Unwrapping",
+    "Time-of-Flight Depth Compression",
+    "Molecular Dynamics Trajectories",
+    "Computer-Generated Holography",
+    "Angular Spectrum Method",
+    "Tensor Decomposition",
+    "Rust"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/ioio0024/spectral-arithmetic-tensor-geometry",
+      "relation": "isSupplementTo",
+      "resource_type": "software"
+    }
+  ]
+}
