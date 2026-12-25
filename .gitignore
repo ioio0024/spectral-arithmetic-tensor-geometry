@@ -2,6 +2,10 @@
 .lake/
 build/
 
+# Rust
+target/
+rust/target/
+
 # Python
 __pycache__/
 *.py[cod]

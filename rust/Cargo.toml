@@ -1,0 +1,20 @@
+[package]
+name = "satg_codec"
+version = "0.1.0"
+edition = "2021"
+description = "3D space-time modular phase and tensor codec based on Spectral Arithmetic Tensor Geometry with quotient prediction and ternary boundary-carry correction"
+license = "MIT"
+
+[dependencies]
+crc32fast = "1.4"
+flate2 = "1.0"
+jpeg-decoder = "0.3"
+jpeg-encoder = "0.6"
+png = "0.17"
+rustfft = "6.2"
+zstd = "0.13"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1

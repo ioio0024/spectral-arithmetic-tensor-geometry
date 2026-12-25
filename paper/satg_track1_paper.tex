@@ -1,0 +1,573 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,margin=20mm,headheight=14pt]{geometry}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{fancyhdr}
+\usepackage[hyphens]{url}
+\usepackage{hyperref}
+
+\Urlmuskip=0mu plus 2mu\relax
+
+\definecolor{primary}{RGB}{18,68,122}
+\definecolor{accent}{RGB}{186,62,29}
+\definecolor{muted}{RGB}{92,102,114}
+\definecolor{boxbg}{RGB}{242,246,251}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=primary,
+  pdftitle={Spectral Arithmetic Tensor Geometry for 3D Space-Time Modular Phase Streams},
+  pdfauthor={Isamu Onishi}
+}
+
+\setlength{\parskip}{4.5pt plus 1.5pt minus 1pt}
+\setlength{\parindent}{0pt}
+\emergencystretch=1.5em
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{muted}Spectral Arithmetic Tensor Geometry (SATG)}
+\fancyhead[R]{\small\color{muted}Lean 4 Formalization \& Rust 3D Phase Evaluation}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Breakable underscore helper for long Lean 4 and Rust identifiers
+\newcommand{\ub}{\_\allowbreak}
+
+\newcommand{\takeaway}[2]{%
+  \vspace{4pt}\noindent\colorbox{boxbg}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{3pt}\textbf{\color{primary}#1:}\hspace{0.4em}#2\vspace{3pt}%
+    }%
+  }\vspace{4pt}%
+}
+
+\title{\vspace{-10mm}\textbf{\LARGE Spectral Arithmetic Tensor Geometry for 3D Space-Time Modular Phase Streams:}\\[4pt]
+\large Mechanized Dual-Metric Boundaries in Lean 4 and Zero-Bit Quotient-Carry Compression}
+\author{\textbf{Isamu Onishi}\\
+\small Independent Researcher, Japan}
+\date{\small December 25, 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+\noindent
+Arithmetic Tensor Geometry (ATG), introduced in late 2026 to prove bilinear and trilinear circuit complexity lower bounds, studies tensor approximations that simultaneously tolerate a small Archimedean residual on a dyadic grid $2^{-b}\mathbb{Z}$ and an unrestricted non-Archimedean jump in $2^{q}\mathbb{Z}$. While ATG establishes asymptotic lower bounds when $2^{q}\mathbb{Z}$ errors are freely discarded, physical sensing streams cannot discard $2^{q}$ jumps without destroying measurement fidelity, leaving open whether dual-metric decompositions yield constructive finite-dimensional compression gains and where algebraic or information-theoretic barriers forbid them. In this work, we investigate \emph{Spectral Arithmetic Tensor Geometry} (SATG) through two tightly coupled deliverables: (i) a self-contained Lean~4 (\texttt{v4.37.1}) formalization comprising 36 kernel-verified theorems (\texttt{0 sorry}, zero custom axioms) covering both constructive quotient-carry guarantees and sharp No-Go boundaries; and (ii) a memory-safe (\texttt{\#![forbid(unsafe\ub{}code)]}), single-threaded native Rust 3D/2D tensor codec (\texttt{satg\ub{}codec}) evaluated fairly in \texttt{--release} mode against six full round-trip baselines. Algebraically, we prove in Lean~4 that dual-metric rank collapses identically to zero over any ring in which $2$ is invertible (including $\mathbb{R}$, $\mathbb{C}$, and odd-prime Number-Theoretic Transform rings $\mathbb{Z}/p\mathbb{Z}$) as well as whenever $b + q \le 0$, whereas radix-2 transforms of spatial jumps escape $2^{-b}\mathbb{Z}[i]$ at length $N = 8$ via $\mathbb{Z}[\zeta_8]$, suffer exponential Galois conjugate blowup in $\mathbb{Z}[\sqrt{2}]$, and fail operator invertibility over $\mathbb{Z}/2^m\mathbb{Z}$. Consequently, modular jumps must be separated \emph{prior} to spectral transformation. Constructively, we prove that combining blind 3D Neumann DCT-Poisson unwrapping with zero-bit Euclidean quotient prediction $\hat{k} = \lfloor \hat{u}/2^q \rfloor_{\mathrm{euclid}}$ restricts boundary-carry residuals $\delta_k = k - \hat{k}$ strictly to $\{-1, 0, +1\}$ whenever $|\hat{u} - u| \le 2^q$ and zeroes $\delta_k$ across interior regions. Empirically, on $16 \times 256 \times 256$ 12-bit indirect Time-of-Flight (iToF) 3D raw phase video, \texttt{SATG-Dct3D} achieves $55.03\text{ dB}$ PSNR at $0.0944\text{ bpp}$ ($42.6\times$ lower bitrate at $+4.47\text{ dB}$ higher PSNR than 3D $8\times 8\times 8$ Block-DCT) and $2.65\text{ mm}$ dual-frequency depth RMSE with $0.000\%$ flying pixels at $0.1995\text{ total bpp}$ (versus $9.189\%$ flying pixels and $515.94\text{ mm}$ RMSE for low-rate 3D Block-DCT at $2.1000\text{ bpp}$). Equally important, we report an unexpected topological absorption effect in continuous-circle dual-frequency Vernier/ML-CRT decoding and verify four negative controls---non-modular $1/z$ perspective Z-buffers, smooth unwrapped $K=0$ fields, multiscale natural textures, and 3D i.i.d.\ uniform white noise---where standard causal delta or local block-transform codecs strictly outperform SATG.
+\end{abstract}
+
+\section{Introduction: Separating Asymptotic ATG Lower Bounds from Constructive Compression}
+
+Recent preprints on \emph{Arithmetic Tensor Geometry} (ATG)~\cite{openai2026euclidean,openai2026atg,alpoge2026atg} and follow-up analyses~\cite{feng2026atg,eto2026atg,gunter2026atg,bryant2026atg} connect asymptotic tensor rank to Diophantine approximation by allowing a target tensor $T$ to be approximated up to two simultaneous perturbations:
+\begin{equation}
+  T = Z + E_{\mathbb{R}} + E_{\mathrm{mod}}, \qquad E_{\mathrm{mod}} \in 2^q \mathbb{Z},
+  \label{eq:atg_dual}
+\end{equation}
+where $Z$ is a low-rank core over a dyadic grid $2^{-b}\mathbb{Z}$, $E_{\mathbb{R}}$ is Euclideanly small, and $E_{\mathrm{mod}}$ is $2$-adically small (divisible by $2^q$). Within circuit complexity, $E_{\mathrm{mod}}$ represents high-order carry overflow bits that an adversarial lower-bound argument permits an approximate circuit to discard for free.
+
+\paragraph{The Constructive Compression Gap.}
+Translating Eq.~\eqref{eq:atg_dual} into a working data compressor exposes three foundational obstacles that do not arise in lower-bound theory:
+\begin{enumerate}
+  \item \textbf{Jumps Cannot Be Discarded Free of Charge:} If an encoder decomposes an observed sensor tensor $Y$ as $Y = U - 2^q K$ and transmits only a lossy spectral approximation $\hat{U} \approx U$, any mismatch in recovering $K$ injects catastrophic $\pm 2^q$ jump spikes into the reconstructed measurement $\hat{Y}$. Moreover, by the finite Pigeonhole Principle, no lossless representation can compress arbitrary high-entropy inputs by hiding entropy inside $K$.
+  \item \textbf{Post-Transform Algebra Fails Over $\mathbb{C}$, $\mathbb{Z}[\zeta_N]$, $\mathbb{Z}/2^m\mathbb{Z}$, and $\mathbb{F}_p$:} One might hope to apply a Discrete Fourier Transform (DFT) or Number-Theoretic Transform (NTT) directly to the raw wrapped signal $Y$ and separate $2^q\mathbb{Z}$ jumps in the frequency domain. As we prove formally in Section~\ref{sec:lean}, spatial jumps transformed by an $N$-point radix-2 DFT ($N \ge 8$) escape the dyadic Gaussian lattice $2^{-b}\mathbb{Z}[i]$ into cyclotomic extensions whose Galois conjugates blow up exponentially, while NTT rings either fail operator invertibility ($\mathbb{Z}/2^m\mathbb{Z}$) or trivialize $(2^q)$ into the unit ideal ($\mathbb{Z}/p\mathbb{Z}$ for odd $p$).
+  \item \textbf{Oracle-Free Blindness and Header Accounting:} A practical encoder observes \emph{only} $Y \in [0, 2^q) \cap \mathbb{Z}^{T \times H \times W}$---never ground-truth unwrapped fields $U$ or wrap sheets $K$---and every framing byte, spectral byte, and boundary-correction byte must be counted in bits per voxel (\texttt{bpp}).
+\end{enumerate}
+
+\paragraph{Scope and Contributions.}
+Rather than claiming universal superiority on general natural imagery---where sharp edges do not obey a $2^q$ lattice spacing---we focus on \textbf{3D space-time modular phase and depth streams} ($T \times H \times W$, Track~1), notably indirect Time-of-Flight (iToF) raw phase video and 2D wrapped interferograms, paired with explicit negative controls:
+\begin{itemize}
+  \item \textbf{36 Kernel-Verified Lean~4 Theorems (\texttt{formal/SATG/}):} Without \texttt{sorry}, custom axioms, or external library downloads, we mechanize 2D and 3D outer-product rank collapse when $2 \in R^\times$, the $b + q \le 0$ vs.\ $b + q \ge 1$ scale phase transition, length-8 cyclotomic DFT escape and $\mathbb{Z}[\sqrt{2}]$ Galois blowup, the NTT coprimality-ideal dichotomy, Euclidean quotient prediction with ternary boundary-carry bounds $\delta_k \in \{-1, 0, +1\}$, explicit 2D/3D rate-crossover bounds (\texttt{kMax}), and 2D/3D pigeonhole lossless incompressibility.
+  \item \textbf{Hardened Native Rust 3D/2D Codec (\texttt{rust/}):} Under \texttt{\#![forbid(unsafe\ub{}code)]}, we implement blind $O(N \log N)$ 3D homogeneous-Neumann DCT-Poisson unwrapping, separable 3D-DCT and 3-way Tucker (HOSVD) spectral layers, zero-bit \texttt{div\ub{}euclid} quotient prediction with sparse monotonic-gap ZigZag carry coding in a 44-byte CRC32-verified \texttt{.satg} v2 container, and strict pre-allocation guards killing $7/7$ destructive security and algebraic mutants.
+  \item \textbf{Balanced Single-Threaded \texttt{--release} Evaluation:} Across eight benchmark tables comparing SATG against six genuine round-trip baselines (\texttt{NaiveUnwrapMod}, \texttt{PureTucker3D}, \texttt{BlockDct3D}, \texttt{FramePngLuma}, \texttt{FrameJpegLuma}, and \texttt{DeltaZstd}/\texttt{DeltaFlate2}), we establish both order-of-magnitude gains on wrapped 3D/2D phase streams and decisive losses on non-modular $1/z$ depth silhouettes, smooth $K=0$ fields, natural broadband textures, and uniform white noise.
+\end{itemize}
+
+\section{Mechanized Dual-Metric Algebra and No-Go Boundaries in Lean 4}
+\label{sec:lean}
+
+All formal proofs reside in \texttt{formal/SATG/} and compile under \texttt{leanprover/lean4:v4.37.1} with \texttt{autoImplicit = false}. To keep every algebraic step auditable directly by the Lean~4 kernel without opaque external dependencies, \texttt{Basic.lean} defines an explicit commutative ring typeclass \texttt{CommRingModel R} with concrete instances for \texttt{Int}, \texttt{Fin 3}, \texttt{Cyclo8} ($\mathbb{Z}[\zeta_8] \cong \mathbb{Z}[X]/(X^4+1)$), \texttt{ZSqrt2} ($\mathbb{Z}[\sqrt{2}]$), and \texttt{ZModRing (M + 1)} ($\mathbb{Z}/(M+1)\mathbb{Z}$). Kernel-level \texttt{\#print axioms} checks in \texttt{FinalAudit.lean} verify that all 36 main theorems depend solely on Lean's standard foundational axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}).
+
+\subsection{Domain Collapse, Identifiability, and Scale Separation (\texttt{Basic.lean})}
+
+For general $M \times N$ matrices $\mathrm{Mat}\;M\;N\;R$ and $T \times H \times W$ 3D tensors $\mathrm{Tensor3}\;T\;H\;W\;R$, we define outer-product factorization predicates $\mathrm{FactorRankLe}\;M\;N\;r\;Z$ and $\mathrm{Tensor3RankLe}\;T\;H\;W\;r\;Z$:
+\begin{equation}
+  Z(t, i, j) = \sum_{u=0}^{r-1} A(t, u)\,B(i, u)\,C(j, u).
+\end{equation}
+
+\begin{theorem}[Domain Collapse When $2$ Is Invertible]
+Formalized as \texttt{domain\ub{}collapse\ub{}of\ub{}two\ub{}invertible} and \texttt{tensor3\ub{}domain\ub{}collapse\ub{}of\ub{}two\ub{}invertible}. Let $R$ be any \texttt{CommRingModel} possessing an element $u$ with $2 \cdot u = 1$ (including $\mathbb{Q}$, $\mathbb{R}$, $\mathbb{C}$, and $\mathbb{F}_p$ for odd prime $p$, witnessed concretely at $R = \mathbb{F}_3$ by \texttt{f3\ub{}domain\ub{}collapse\ub{}witness}). Then for every exponent $q \in \mathbb{N}$ and every $T \times H \times W$ tensor $Y$, setting $Z \equiv 0$, $L \equiv 0$, and $G_0(t,i,j) = u^q Y(t,i,j)$ satisfies $Y = Z + 2^q G_0 + L$ with $\mathrm{Tensor3RankLe}\;T\;H\;W\;0\;Z$. By contrast, over $R = \mathbb{Z}$, $2$ has no multiplicative inverse (\texttt{int\ub{}two\ub{}not\ub{}invertible}).
+\end{theorem}
+
+On the integer lattice $R = \mathbb{Z}$ with net scale separation $s = b + q \in \mathbb{Z}$ (parameterized via $q = q_{\mathrm{pos}} - q_{\mathrm{neg}}$), clearing denominators in $Y_{\mathrm{num}} 2^{-b} = Z_{\mathrm{num}} 2^{-b} + K_{\mathrm{jump}} 2^{q_{\mathrm{pos}} - q_{\mathrm{neg}}} + L_{\mathrm{num}} 2^{-b}$ yields the exact phase transition between triviality and identifiability:
+
+\begin{theorem}[Scale Collapse vs.\ Non-Collapse and Canonical Splitting]
+Formalized in \texttt{Basic.lean}:
+\begin{enumerate}
+  \item \textbf{Scale Collapse ($b + q \le 0$, \texttt{scale\ub{}collapse\ub{}when\ub{}b\ub{}add\ub{}q\ub{}nonpos}):} Whenever $b + q_{\mathrm{pos}} \le q_{\mathrm{neg}}$, every $M \times N$ integer matrix $Y_{\mathrm{num}}$ collapses to rank-$0$ $Z_{\mathrm{num}} = 0$ and $L_{\mathrm{num}} = 0$ via $K_{\mathrm{jump}} = Y_{\mathrm{num}} \cdot 2^{q_{\mathrm{neg}} - (b + q_{\mathrm{pos}})}$.
+  \item \textbf{Converse Non-Collapse ($b + q \ge 1$, \texttt{scale\ub{}noncollapse\ub{}when\ub{}b\ub{}add\ub{}q\ub{}pos}):} Whenever $q_{\mathrm{neg}} < b + q_{\mathrm{pos}}$ and $M, N \ge 1$, the constant matrix $Y_{\mathrm{num}} \equiv 1$ admits no rank-$0$, zero-residual decomposition because $2^{(b + q_{\mathrm{pos}}) - q_{\mathrm{neg}}}$ is even and cannot divide $1$.
+  \item \textbf{Half-Open Canonical Uniqueness ($s \ge 1$, \texttt{jump\ub{}residual\ub{}canonical\ub{}exists\ub{}unique}):} Every difference $y - z \in \mathbb{Z}$ admits a unique pair $(k, l) \in \mathbb{Z}^2$ satisfying $y - z = 2^s k + l$ with $-2^{s-1} \le l < 2^{s-1}$ (and strict uniqueness for $2|l| < 2^s$, \texttt{jump\ub{}residual\ub{}unique\ub{}strict}).
+\end{enumerate}
+\end{theorem}
+
+\subsection{Obstructions to Post-Transform Jump Removal (\texttt{BitReversalDFT.lean})}
+
+Define the length-$N$ 1D transform operator $\mathrm{dft1D}\;N\;\omega\;s(f) = \sum_{x=0}^{N-1} s(x)\,\omega^{x \cdot f}$ and the recursive $n$-bit reversal $\mathrm{bitRev}\;n\;x$. While $\mathrm{bitRev}\;n\;(2^k) = 2^{n-1-k}$ (\texttt{bitRev\ub{}pow\ub{}two}) annihilates dyadic phases $\zeta^{(2^l m)\,\mathrm{bitRev}_n(2^k)} = 1$ whenever $l \ge k + 1$ (\texttt{bit\ub{}reversal\ub{}phase\ub{}annihilation}), this alignment breaks sharply at $l = k$ for every odd spatial index $m \equiv 1 \pmod 2$, yielding $-1 \neq 1$ (\texttt{bit\ub{}reversal\ub{}phase\ub{}boundary\ub{}failure}). Worse, evaluating the actual operator $\mathrm{dft1D}$ exposes two structural obstructions to post-transform jump removal:
+
+\begin{theorem}[Length-8 Cyclotomic Escape and Galois Conjugate Blowup]
+Let $G(x) = 2^q \delta_{x,1}$ be a single spatial jump of height $2^q$ in $\mathbb{Z}[\zeta_8]$ with primitive root $\omega = \zeta_8^{-1} = -\zeta_8^3$ (\texttt{cyclo8InvRoot\ub{}is\ub{}primitive\ub{}eighth\ub{}root}). Then:
+\begin{enumerate}
+  \item \textbf{Dyadic Gaussian Escape (\texttt{dft8\ub{}spatial\ub{}jump\ub{}not\ub{}dyadic\ub{}gaussian}):} $\mathrm{dft1D}\;8\;\omega\;G(1) = -2^q \zeta_8^3$ strictly escapes the Gaussian subring $\mathbb{Z}[i] \subset \mathbb{Z}[\zeta_8]$, and its doubled real part satisfies $(2\,\mathrm{Re}(\mathrm{dft1D}\;8\;\omega\;G(1)))^2 = 2^{2q+1}$, which cannot equal $(2\,\mathrm{num}/2^b)^2$ for \emph{any} dyadic rational $\mathrm{num}/2^b$ because $2^{2(q+b)+1}$ is an odd power of $2$.
+  \item \textbf{Conjugate Blowup (\texttt{galoisConjSqrt2\ub{}mul}, \texttt{cyclotomic8\ub{}conjugate\ub{}blowup}):} In the maximal real subring $\mathbb{Z}[\sqrt{2}] \subset \mathbb{Z}[\zeta_8]$ equipped with Galois automorphism $\sigma(a + b\sqrt{2}) = a - b\sqrt{2}$, powers of the fundamental unit $u_m = (1 + \sqrt{2})^m = a_m + b_m\sqrt{2}$ have exact unit algebraic norm $a_m^2 - 2b_m^2 = (-1)^m$ and satisfy $|\sigma(u_m)| = |1 - \sqrt{2}|^m \to 0$, while their coefficients grow exponentially as $a_m + b_m \ge 2^m$. Thus smallness in one complex embedding permits unbounded arithmetic blowup in Galois-conjugate coordinates.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Operator-Level NTT Coprimality-Ideal Dichotomy]
+For any $N \ge 1$ and roots $\omega, \omega_{\mathrm{inv}} \in R$, $\mathrm{dft1D}\;N\;\omega_{\mathrm{inv}}(\mathrm{dft1D}\;N\;\omega\;\delta_0)(0) = N \cdot 1_R$ (\texttt{dft1D\ub{}impulse\ub{}roundtrip\ub{}at\ub{}zero}). Consequently:
+\begin{enumerate}
+  \item \textbf{Power-of-Two Rings $\mathbb{Z}/2^m\mathbb{Z}$ ($m \ge 2$, \texttt{ntt\ub{}operator\ub{}not\ub{}invertible\ub{}mod\ub{}two\ub{}pow}):} For radix-2 length $N = 2^n$ ($n \ge 1$), no triple $(\omega, \omega_{\mathrm{inv}}, \mathrm{invN})$ can invert $\mathrm{dft1D}$ across signals because $2^n$ is a zero divisor modulo $2^m$.
+  \item \textbf{Odd Modulus Rings $\mathbb{Z}/p\mathbb{Z}$ ($p > 1$ odd, \texttt{ntt\ub{}ideal\ub{}and\ub{}tensor3\ub{}collapse\ub{}mod\ub{}odd}):} Including every NTT prime $p = c\cdot 2^n + 1$, the element $2$ has explicit inverse $((p+1)/2) \bmod p$, so the principal ideal $(2^q)$ equals the entire ring $\mathbb{Z}/p\mathbb{Z}$ and every $T \times H \times W$ 3D tensor collapses trivially to CP rank $0$.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Zero-Bit Quotient Prediction and Ternary Carries (\texttt{QuotientCarry.lean})}
+
+Because modular jumps cannot be separated after DFT/NTT, SATG unwraps $Y \in [0, M) \cap \mathbb{Z}$ ($M = 2^q \ge 1$) into $U = Y + M K$ \emph{before} spectral approximation $\hat{U} = U - L$. Crucially, transmitting $K$ directly would waste bandwidth whenever $K$ spans many wrap sheets. Instead, the decoder predicts the wrap sheet from $\hat{U}$ at \textbf{zero bit cost} via Euclidean floor division:
+\begin{equation}
+  \hat{k}_{\mathrm{pred}}(M, \hat{u}) \coloneqq \left\lfloor \frac{\hat{u}}{M} \right\rfloor_{\mathrm{euclid}}, \qquad
+  \delta_k(M, k, \hat{u}) \coloneqq k - \hat{k}_{\mathrm{pred}}(M, \hat{u}), \qquad
+  \hat{y}_{\mathrm{raw}} \coloneqq \hat{u} - M\bigl(\hat{k}_{\mathrm{pred}}(M, \hat{u}) + \delta_k\bigr).
+  \label{eq:quotient_carry}
+\end{equation}
+
+\begin{theorem}[Ternary Carry Bound, Interior Vanishing, and Wrap-Flip Elimination]
+Let $M \ge 1$, $0 \le y < M$, $k \in \mathbb{Z}$, and $\hat{u} = y + M k - l$ under Euclidean division ($0 \le \hat{u} \bmod M < M$):
+\begin{enumerate}
+  \item \textbf{Ternary Bound} (\textup{\texttt{carry\ub{}residual\ub{}ternary}}): If $-M \le l \le M$, then $\delta_k(M, k, \hat{u}) = -\lfloor (y - l)/M \rfloor_{\mathrm{euclid}} \in \{-1, 0, +1\}$.
+  \item \textbf{Interior Vanishing} (\textup{\texttt{carry\ub{}residual\ub{}zero\ub{}on\ub{}interior}}): On every voxel satisfying $l \le y < M + l$ (the entire $[0, M)$ range outside an $|l|$-wide collar near $0$ and $M$), $\delta_k(M, k, \hat{u}) = 0$.
+  \item \textbf{Exact Cancellation vs.\ Mismatch Penalty} (\textup{\texttt{reconstruct\ub{}with\ub{}carry\ub{}exact\ub{}error}}, \textup{\texttt{reconstruct\ub{}with\ub{}mismatched\ub{}carry\ub{}error}}, \textup{\texttt{clamped\ub{}reconstruct\ub{}abs\ub{}error\ub{}le}}): Transmitting $\delta_k$ cancels $\hat{k}_{\mathrm{pred}}$ identically to yield $\hat{y}_{\mathrm{raw}} - y = -l$, and clamping onto $[0, M-1]$ satisfies $|\mathrm{clamp}_{[0,M-1]}(y - l) - y| \le |l|$. Conversely, an erroneous carry $\hat{\delta}_k \neq \delta_k$ incurs a full modular spike $M(\delta_k - \hat{\delta}_k) - l$; naive modulo decoding ($\hat{\delta}_k \equiv 0$, $\hat{u} \bmod M$) suffers $+M - l > 0$ spikes when $0 \le y < l < M$ (\texttt{naive\ub{}modulo\ub{}wrap\ub{}flip\ub{}spike}) and $-M - l < 0$ spikes when $-M < l < 0$ and $M + l \le y < M$ (\texttt{naive\ub{}modulo\ub{}upper\ub{}wrap\ub{}flip\ub{}spike}).
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Mandatory Euclidean vs.\ Truncating Division Contract]
+Lean's \texttt{Int.ediv} and Rust's \texttt{i64::div\ub{}euclid} round toward $-\infty$ for $M > 0$. Substituting C/Rust truncating division (\texttt{uh / M}, rounding toward $0$) shifts $\hat{k}_{\mathrm{pred}}$ by $+1$ on negative $\hat{u}$, producing false non-zero carries even at zero error ($u = \hat{u} = -1 \implies \delta_k = -1$) and violating \texttt{carry\ub{}residual\ub{}ternary} (e.g., $M=4, u=-10, \hat{u}=-7$ has $|l|=3 < 4$ yet truncating division yields $\delta_k = -2 \notin \{-1,0,+1\}$). This boundary is guarded directly by unit test and Mutant~\texttt{M3}.
+\end{remark}
+
+\subsection{2D/3D Rate Thresholds and Pigeonhole Bounds (\texttt{ModularRank.lean})}
+
+To prevent confirmation bias from hiding header or coordinate-addressing costs, \texttt{ModularRank.lean} defines the exact 3D bit budget $B_{\mathrm{SATG3D}} = B_{\mathrm{hdr}} + N_{\mathrm{spec}} b_{\mathrm{coeff}} + k_{\mathrm{carry}}(b_{\mathrm{pos3D}} + b_{\mathrm{carry}})$ against $B_{\mathrm{raw3D}} = T H W b_{\mathrm{raw}}$:
+\begin{itemize}
+  \item \textbf{Addressing and Symbol Lower Bounds:} Any injective voxel coordinate code requires $T H W \le 2^{b_{\mathrm{pos3D}}}$ (\texttt{sparse\ub{}voxel\ub{}addressing\ub{}lower\ub{}bound}); distinguishing $\{-1,0,+1\}$ requires $b_{\mathrm{carry}} \ge 2$ (\texttt{ternary\ub{}symbol\ub{}coding\ub{}lower\ub{}bound}) and nonzero signs $\{-1,+1\}$ require $b_{\mathrm{carry}} \ge 1$ (\texttt{nonzero\ub{}sign\ub{}coding\ub{}lower\ub{}bound}).
+  \item \textbf{Exact Rate Crossover and Zero-Carry Overhead:} Net bit reduction holds if and only if $k_{\mathrm{carry}}(b_{\mathrm{pos3D}} + b_{\mathrm{carry}}) < T H W b_{\mathrm{raw}} - (B_{\mathrm{hdr}} + N_{\mathrm{spec}} b_{\mathrm{coeff}})$ (\texttt{satg3d\ub{}rate\ub{}reduction\ub{}iff}, with 2D counterpart \texttt{satg\ub{}rate\ub{}reduction\ub{}iff}), strictly expanding above $k_{\mathrm{max}}$ (\texttt{satg3d\ub{}strict\ub{}expansion\ub{}above\ub{}kmax}, \texttt{satg\ub{}strict\ub{}expansion\ub{}above\ub{}kmax}) or on unreduced $k_{\mathrm{carry}}=0$ inputs with $B_{\mathrm{hdr}} \ge 1$ (\texttt{satg3d\ub{}zero\ub{}carry\ub{}header\ub{}overhead}).
+  \item \textbf{Constructive 2D/3D Pigeonhole Incompressibility:} Via a constructive finite pigeonhole proof (\texttt{fin\ub{}pigeonhole}) and bijective variable-length bitstring ranking (\texttt{bitstringRank}), \texttt{pigeonhole\ub{}3d\ub{}no\ub{}universal\ub{}lossless\ub{}encoder} (alongside \texttt{pigeonhole\ub{}no\ub{}universal\ub{}lossless\ub{}encoder\ub{}bits} and 2D \texttt{pigeonhole\ub{}no\ub{}universal\ub{}lossless\ub{}encoder}) proves that no injective lossless encoder maps all $2^{T H W b_{\mathrm{raw}}}$ 3D tensors into bitstrings shorter than $B \le T H W b_{\mathrm{raw}}$ bits.
+\end{itemize}
+
+\begin{table}[!htbp]
+\centering
+\caption{Complete inventory of all 36 kernel-audited Lean~4 (\texttt{v4.37.1}) theorems in \texttt{formal/SATG/FinalAudit.lean}.}
+\label{tab:lean_inventory}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}l c >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Module} & \textbf{Count} & \textbf{Audited Theorem Identifiers (\texttt{SATG.*})} \\
+\midrule
+\texttt{Basic.lean} & 8 &
+\texttt{int\ub{}two\ub{}not\ub{}invertible}, \texttt{domain\ub{}collapse\ub{}of\ub{}two\ub{}invertible}, \texttt{tensor3\ub{}domain\ub{}collapse\ub{}of\ub{}two\ub{}invertible}, \texttt{f3\ub{}domain\ub{}collapse\ub{}witness}, \texttt{jump\ub{}residual\ub{}unique\ub{}strict}, \texttt{jump\ub{}residual\ub{}canonical\ub{}exists\ub{}unique}, \texttt{scale\ub{}collapse\ub{}when\ub{}b\ub{}add\ub{}q\ub{}nonpos}, \texttt{scale\ub{}noncollapse\ub{}when\ub{}b\ub{}add\ub{}q\ub{}pos} \\
+\addlinespace[3pt]
+\texttt{QuotientCarry.lean} & 7 &
+\texttt{carry\ub{}residual\ub{}ternary}, \texttt{carry\ub{}residual\ub{}zero\ub{}on\ub{}interior}, \texttt{reconstruct\ub{}with\ub{}carry\ub{}exact\ub{}error}, \texttt{reconstruct\ub{}with\ub{}mismatched\ub{}carry\ub{}error}, \texttt{clamped\ub{}reconstruct\ub{}abs\ub{}error\ub{}le}, \texttt{naive\ub{}modulo\ub{}wrap\ub{}flip\ub{}spike}, \texttt{naive\ub{}modulo\ub{}upper\ub{}wrap\ub{}flip\ub{}spike} \\
+\addlinespace[3pt]
+\texttt{BitReversalDFT.lean} & 10 &
+\texttt{bitRev\ub{}pow\ub{}two}, \texttt{bit\ub{}reversal\ub{}phase\ub{}annihilation}, \texttt{bit\ub{}reversal\ub{}phase\ub{}boundary\ub{}failure}, \texttt{cyclo8InvRoot\ub{}is\ub{}primitive\ub{}eighth\ub{}root}, \texttt{dft8\ub{}spatial\ub{}jump\ub{}not\ub{}dyadic\ub{}gaussian}, \texttt{galoisConjSqrt2\ub{}mul}, \texttt{cyclotomic8\ub{}conjugate\ub{}blowup}, \texttt{dft1D\ub{}impulse\ub{}roundtrip\ub{}at\ub{}zero}, \texttt{ntt\ub{}operator\ub{}not\ub{}invertible\ub{}mod\ub{}two\ub{}pow}, \texttt{ntt\ub{}ideal\ub{}and\ub{}tensor3\ub{}collapse\ub{}mod\ub{}odd} \\
+\addlinespace[3pt]
+\texttt{ModularRank.lean} & 11 &
+\texttt{satg\ub{}rate\ub{}reduction\ub{}iff}, \texttt{satg\ub{}strict\ub{}expansion\ub{}above\ub{}kmax}, \texttt{satg3d\ub{}rate\ub{}reduction\ub{}iff}, \texttt{satg3d\ub{}strict\ub{}expansion\ub{}above\ub{}kmax}, \texttt{satg3d\ub{}zero\ub{}carry\ub{}header\ub{}overhead}, \texttt{pigeonhole\ub{}no\ub{}universal\ub{}lossless\ub{}encoder\ub{}bits}, \texttt{pigeonhole\ub{}no\ub{}universal\ub{}lossless\ub{}encoder}, \texttt{pigeonhole\ub{}3d\ub{}no\ub{}universal\ub{}lossless\ub{}encoder}, \texttt{sparse\ub{}voxel\ub{}addressing\ub{}lower\ub{}bound}, \texttt{ternary\ub{}symbol\ub{}coding\ub{}lower\ub{}bound}, \texttt{nonzero\ub{}sign\ub{}coding\ub{}lower\ub{}bound} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Oracle-Free 3D Codec Architecture and Hardened \texttt{.satg} v2 Container}
+\label{sec:codec}
+
+Figure~\ref{fig:pipeline} illustrates the complete encoder/decoder pipeline implemented in \texttt{rust/src/}. The public encoder \texttt{encode\ub{}3d(tensor, config)} accepts \emph{only} the observed wrapped tensor $Y$ and configuration parameters; the isolated decoders \texttt{decode(bytes: \&[u8])} (returning \texttt{Result<Image2D, DecodeError>}) and \texttt{decode\ub{}3d(bytes: \&[u8])} (returning \texttt{Result<Tensor3D, DecodeError>}) accept \emph{only} an untrusted byte slice under crate-wide \texttt{\#![forbid(unsafe\ub{}code)]}.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=5.5mm and 7mm,
+  box/.style={draw=primary, thick, rounded corners=3pt, fill=boxbg, align=center, font=\footnotesize, minimum height=9.5mm, inner sep=4pt},
+  decbox/.style={draw=accent, thick, rounded corners=3pt, fill=accent!6, align=center, font=\footnotesize, minimum height=9.5mm, inner sep=4pt},
+  wire/.style={draw=black!75, thick, rounded corners=3pt, fill=gray!12, align=center, font=\footnotesize\bfseries, minimum height=9.5mm, inner sep=5pt},
+  arr/.style={-{Latex[length=2.2mm,width=1.6mm]}, thick, color=primary},
+  decarr/.style={-{Latex[length=2.2mm,width=1.6mm]}, thick, color=accent}
+]
+  \node[box] (in) {Observed $Y$\\$[0, 2^q) \cap \mathbb{Z}^{T\times H\times W}$};
+  \node[box, right=of in] (unwrap) {Blind 3D DCT-Poisson\\Unwrapper + Lattice Proj.\\$U = Y + 2^q K_{\mathrm{est}}$};
+  \node[box, right=of unwrap] (spec) {3D Spectral Layer\\(\texttt{Dct3D} / \texttt{Tucker3D})\\+ Quant + \texttt{zstd} ($Z$)};
+  \node[box, below=of spec] (carry) {Euclidean Carry Extract\\$\delta_k = k_{\mathrm{est}} - \lfloor \hat{u}/2^q\rfloor_{\mathrm{euclid}}$\\Gap + ZigZag + \texttt{zstd} ($G$)};
+  \node[wire, left=of carry] (pkt) {44-Byte \texttt{.satg} v2\\Header + CRC32\\$+ Z + G$ (\texttt{\&[u8]})};
+  \node[decbox, left=of pkt] (dec) {Isolated \texttt{decode\ub{}3d(\&[u8])}\\Bounds \& Bomb Guards\\$\mathrm{clamp}_{[0,\mathrm{peak}]}(\hat{u} - 2^q(\lfloor\hat{u}/2^q\rfloor + \delta_k))$};
+
+  \draw[arr] (in) -- (unwrap);
+  \draw[arr] (unwrap) -- (spec);
+  \draw[arr] (spec) -- node[right, font=\scriptsize, color=muted] {$\hat{U}$} (carry);
+  \draw[arr] (unwrap.south) |- ([yshift=2mm]carry.west) -- (carry.west);
+  \draw[arr] (spec.south west) -- (pkt.north east);
+  \draw[arr] (carry) -- (pkt);
+  \draw[decarr] (pkt) -- (dec);
+\end{tikzpicture}
+\caption{Oracle-free SATG 3D encoder and isolated \texttt{\&[u8]} decoder pipeline. Only serialized bytes cross the wire boundary.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Blind 3D Neumann DCT-Poisson Unwrapping and Rate-Distortion Fallback}
+
+Given $Y \in [0, M)^{T \times H \times W}$ with $M = 2^q$, \texttt{blind\ub{}unwrap\ub{}3d} computes principal wrapped finite differences $W_M(\Delta y) = ((\Delta y + M/2) \bmod_{\mathrm{euclid}} M) - M/2 \in [-M/2, M/2)$ along spatial axes $(x, y)$ and frame axis $t$, assembling the divergence right-hand side $b = D^\top g$ of the 3D discrete homogeneous-Neumann Poisson equation $D^\top D \tilde{u} = D^\top g$~\cite{ghiglia1994unwrap}. Applying the separable orthonormal 3D DCT-II diagonalizes $D^\top D$ exactly via eigenvalues
+\begin{equation}
+  \Lambda(k_t, k_y, k_x) = \left(2 - 2\cos\frac{\pi k_t}{T}\right) + \left(2 - 2\cos\frac{\pi k_y}{H}\right) + \left(2 - 2\cos\frac{\pi k_x}{W}\right),
+\end{equation}
+solving for $\tilde{u}$ in $O(T H W \log(T H W))$ operations via \texttt{rustfft}. After anchoring the zero-frequency gauge at voxel~$0$ ($\tilde{u}_0 \leftarrow y_0$), each continuous estimate is projected strictly onto the observed modular coset $y_i + M\mathbb{Z}$:
+\begin{equation}
+  k_{\mathrm{est}, i} = \left\lfloor \frac{\mathrm{round}(\tilde{u}_i) - y_i + M/2}{M} \right\rfloor_{\mathrm{euclid}}, \qquad u_{\mathrm{est}, i} = y_i + M \, k_{\mathrm{est}, i}.
+\end{equation}
+Because $u_{\mathrm{est}, i} \equiv y_i \pmod M$ holds identically at every voxel, any non-irrotational curl residue (such as helical phase vortices or high shot noise in Dataset~2) cannot corrupt the modular coset; at worst it introduces localized sheet seams in $u_{\mathrm{est}}$ whose boundary carries remain absorbed by $\delta_k$.
+
+For inputs where modular wrapping is absent (such as natural textures or non-modular depth maps), \texttt{JumpPolicy::AutoBlindSelect} encodes both the \texttt{QuotientCarry} branch and the \texttt{ZeroJump} ($K \equiv 0$) branch from $Y$ alone, selecting the bitstream minimizing the rate-distortion Lagrangian $J = \mathrm{MSE}(Y, \hat{Y}) + \lambda R$ with $\lambda = \max(\Delta_{\mathrm{quant}}^2 / 12,\, 1.0)$ while paying the header flag bits honestly.
+
+\subsection{44-Byte Wire Format, DoS Hardening, and Destructive Mutation Verification}
+
+The \texttt{.satg} v2 container prepends a fixed 44-byte little-endian header: magic \texttt{"SATG"} (\texttt{0..4}), version \texttt{0x02} (\texttt{4}), flags (\texttt{5}: bit~0 \texttt{FLAG\ub{}HAS\ub{}CARRY}, bit~1 \texttt{FLAG\ub{}MODE\ub{}TUCKER}, bits~2..7 rejected if non-zero), \texttt{bit\ub{}depth} $\in \{8, 12, 16\}$ (\texttt{6}), \texttt{jump\ub{}exp\ub{}q} $\in [1, \text{bit\_depth}]$ (\texttt{7}), \texttt{u32} dimensions $(T, H, W)$ (\texttt{8..20}), \texttt{u16} spectral parameters $(p_0, p_1, p_2)$ (\texttt{20..26}: retained DCT modes $(k_t, k_h, k_w)$ or Tucker core ranks $(r_t, r_h, r_w)$~\cite{delathauwer2000hosvd}), zero-checked reserved \texttt{u16} (\texttt{26..28}), finite positive \texttt{f32} \texttt{quant\ub{}step} $\in (0, 10^7]$ (\texttt{28..32}), compressed payload byte lengths $(z_{\mathrm{len}}, g_{\mathrm{len}})$ (\texttt{32..40}), and an IEEE CRC32 checksum (\texttt{40..44}) computed across bytes \texttt{0..40} plus both payloads. Non-zero carries $(i, \delta_k)$ are serialized as strictly increasing gap-coded unsigned varints ($\mathrm{gap}_j = i_j - (i_{j-1} + 1)$) paired with ZigZag-encoded $\delta_k \neq 0$, then compressed with \texttt{zstd} at shared level~3.
+
+\begin{table}[!htbp]
+\centering
+\caption{Adversarial destructive mutation testing across Lean~4 (\texttt{13/13} rejected) and Rust (\texttt{7/7} killed).}
+\label{tab:mutations}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}l l >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Target} & \textbf{Mutant / Class} & \textbf{Injected Fault \& Verified Failure Mechanism} \\
+\midrule
+Lean~4 (\texttt{13/13}) & Domain / Scale / Ring & Relaxing $\mathbb{Z} \to \mathbb{Q}$ in non-invertibility, shifting $b+q \le 0 \to b+q \le 1$, shifting $l \ge k+1 \to l \ge k$, claiming $\mathrm{DFT}_8(G)[1] \in \mathbb{Z}[i]$, or allowing NTT inversion mod $2^m$: all 13 rejected by \texttt{lake env lean}. \\
+\addlinespace[2pt]
+Rust \texttt{M1}, \texttt{M2} & Isolation \& Memory & Injecting \texttt{unsafe} block (\texttt{\#![forbid(unsafe\ub{}code)]} compile error); adding external reference parameter to \texttt{decode} (\texttt{error[E0061]} against \texttt{fn(\&[u8]) -> Result<Image2D, DecodeError>}). \\
+\addlinespace[2pt]
+Rust \texttt{M3} & Algebraic Division & Replacing \texttt{uh.div\ub{}euclid(modulus)} with truncating \texttt{uh / modulus}: killed by negative-sheet carry boundary test. \\
+\addlinespace[2pt]
+Rust \texttt{M4}, \texttt{M5} & Allocation \& Bombs & Removing \texttt{MAX\ub{}VOXELS} ($16{,}777{,}216$) guard (forged $4000 \times 16384^2$ header triggers OOM/timeout); removing \texttt{Read::take} cap on \texttt{zstd} (2~MiB bomb bypasses \texttt{SectionLengthMismatch}). \\
+\addlinespace[2pt]
+Rust \texttt{M6}, \texttt{M7} & Integrity \& Tucker DoS & Bypassing CRC32 check (corrupted bitstream test fails); removing \texttt{validate\ub{}tucker\ub{}complexity} cap ($1.34 \times 10^8$ MACs / $8.39 \times 10^6$ intermediate \texttt{f64}s: forged $16\times 1024^2$ rank-$(1,1024,1024)$ packet triggers $1.72\times 10^{10}$-op CPU/RAM DoS). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+During isolated adversarial review, two subtle defects were uncovered and closed prior to final certification: (i) a forged \texttt{Tucker3D} header with $T=16, H=W=1024$ and ranks $(1, 1024, 1024)$ satisfied $T H W \le 16{,}777{,}216$ and raw payload $\le 64\text{ MiB}$ while amplifying intermediate buffer \texttt{exp\ub{}th} to $128\text{ MiB}$ and $1.72 \times 10^{10}$ multiply-adds, now blocked pre-decompression by \texttt{validate\ub{}tucker\ub{}complexity} (Mutant~\texttt{M7}); and (ii) an \texttt{i64} vs.\ \texttt{i32} carry overflow discrepancy at $\hat{u} = \texttt{i32::MAX}, q = 16, \delta_k = 1$, now unified via \texttt{reconstruct\ub{}voxel\ub{}with\ub{}carry\ub{}checked} alongside canonical varint checks rejecting \texttt{0x80 0x00} overlong padding.
+
+\section{Single-Threaded \texttt{--release} Empirical Evaluation}
+\label{sec:eval}
+
+All benchmarks were executed single-threaded on Apple Silicon (\texttt{aarch64-apple-darwin}) compiled with \texttt{rustc 1.101.0} (\texttt{opt-level = 3, lto = "thin", codegen-units = 1}), reporting the median of three timed runs after cache warm-up. Every baseline in \texttt{rust/src/baselines.rs} performs genuine serialization to \texttt{Vec<u8>} and standalone deserialization from \texttt{\&[u8]} using shared \texttt{SHARED\ub{}ZSTD\ub{}LEVEL = 3} and shared dataset peak $\mathrm{PEAK} = 2^{\text{bit\_depth}} - 1$: \texttt{NaiveUnwrapMod} (identical blind unwrap + 3D-DCT without carry payload $G$), \texttt{PureTucker3D} (raw $Y$), \texttt{BlockDct3D} (orthonormal $8 \times 8 \times 8$ 3D Block-DCT with subband-major plane grouping, inter-block DC DPCM, compact \texttt{i16}/\texttt{i32} packing, and \texttt{zstd}), \texttt{FramePngLuma} (single-channel grayscale \texttt{png} crate with adaptive filtering, 8-bit or 16-bit), \texttt{FrameJpegLuma} (single-channel \texttt{ColorType::Luma} via \texttt{jpeg-encoder} and \texttt{jpeg-decoder} on 8-bit volumes), and lossless 3D causal predictors \texttt{DeltaZstd-3D} / \texttt{DeltaFlate2-3D}.
+
+\begin{figure}[!htbp]
+\centering
+\begin{subfigure}[t]{0.48\linewidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.90\linewidth,
+  height=5.0cm,
+  xlabel={Bitrate (bpp, all header + payload bytes)},
+  ylabel={PSNR (dB)},
+  xmin=0, xmax=4.3,
+  ymin=16, ymax=62,
+  grid=major,
+  grid style={gray!25},
+  tick label style={font=\scriptsize},
+  label style={font=\footnotesize},
+  title style={font=\footnotesize\bfseries, align=center},
+  title={Winning Regime: 3D Wrapped iToF Phase\\(Dataset 1A 12-bit \& Dataset 2 Noisy Vortex 8-bit)},
+  legend style={font=\tiny, at={(0.98,0.04)}, anchor=south east, fill=white, fill opacity=0.9, draw=gray!50}
+]
+  \addplot[color=primary, very thick, mark=*, mark size=2pt] coordinates {
+    (0.0729, 45.16)
+    (0.0944, 55.03)
+    (0.2363, 58.67)
+  };
+  \addlegendentry{SATG (1A Clean 12b)}
+
+  \addplot[color=accent, very thick, mark=square*, mark size=1.8pt] coordinates {
+    (0.9649, 28.17)
+    (2.7649, 39.50)
+    (4.0219, 50.56)
+  };
+  \addlegendentry{BlockDct3D (1A 12b)}
+
+  \addplot[color=primary!75!black, thick, dashed, mark=triangle*, mark size=2pt] coordinates {
+    (0.1370, 30.01)
+    (0.1956, 31.90)
+    (0.4981, 34.05)
+  };
+  \addlegendentry{SATG-Dct3D (2 Vortex 8b)}
+
+  \addplot[color=orange!85!black, thick, dashed, mark=diamond*, mark size=2pt] coordinates {
+    (0.4236, 26.17)
+    (0.7464, 32.91)
+    (1.0901, 36.96)
+  };
+  \addlegendentry{FrameJpegLuma (2 Vortex 8b)}
+\end{axis}
+\end{tikzpicture}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.48\linewidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.90\linewidth,
+  height=5.0cm,
+  xlabel={Bitrate (bpp, all header + payload bytes)},
+  ylabel={PSNR (dB)},
+  xmin=0, xmax=2.2,
+  ymin=24, ymax=65,
+  grid=major,
+  grid style={gray!25},
+  tick label style={font=\scriptsize},
+  label style={font=\footnotesize},
+  title style={font=\footnotesize\bfseries, align=center},
+  title={Negative Controls: Where SATG Loses\\(Dataset 4 Non-Modular $1/z$ \& Dataset 6A Texture)},
+  legend style={font=\tiny, at={(0.98,0.96)}, anchor=north east, fill=white, fill opacity=0.9, draw=gray!50}
+]
+  \addplot[color=accent, very thick, mark=square*, mark size=1.8pt] coordinates {
+    (0.3851, 43.64)
+    (0.9632, 62.26)
+  };
+  \addlegendentry{BlockDct3D (4 Game $1/z$)}
+
+  \addplot[color=primary, very thick, mark=*, mark size=2pt] coordinates {
+    (0.2342, 28.61)
+    (1.1341, 31.30)
+  };
+  \addlegendentry{SATG (4 Game $1/z$ -- LOSES)}
+
+  \addplot[color=orange!85!black, thick, dashed, mark=diamond*, mark size=2pt] coordinates {
+    (0.5033, 27.84)
+    (1.8238, 30.94)
+  };
+  \addlegendentry{FrameJpegLuma (6A Texture)}
+
+  \addplot[color=primary!75!black, thick, dashed, mark=triangle*, mark size=2pt] coordinates {
+    (0.5072, 27.35)
+    (1.5797, 29.68)
+  };
+  \addlegendentry{SATG-Auto (6A Texture -- LOSES)}
+\end{axis}
+\end{tikzpicture}
+\end{subfigure}
+\caption{Rate-distortion comparison across $16 \times 256 \times 256$ volumes. \emph{Left:} SATG dominates low/mid-rate wrapped 3D phase streams. \emph{Right:} Existing block-transform codecs dominate non-modular $1/z$ silhouettes (where lossless \texttt{DeltaZstd-3D} also reaches $\infty\text{ dB}$ at $0.2269\text{ bpp}$) and natural broadband textures.}
+\label{fig:rd_curves}
+\end{figure}
+
+\subsection{Winning Regimes: 3D iToF Raw Phase Video, CRT Depth, Vortex Phase, and 2D Interferometry}
+
+\paragraph{Clean 12-bit 3D iToF Phase Video (Table~\ref{tab:itof_1a}).}
+On a $16 \times 256 \times 256$ ($1{,}048{,}576$-voxel) 12-bit continuous-wave iToF phase stream ($f_1 = 100\text{ MHz}$, $M = 4096$, $\sim 5.0$ spatial-temporal phase wraps across $[0.02\text{ m}, 7.48\text{ m}]$), raw global transforms collapse below $19\text{ dB}$ due to Gibbs ringing across $4096$-count phase cliffs, while omitting the sparse carry layer $G$ (\texttt{NaiveUnwrapMod}) causes a $-20.81\text{ dB}$ wrap-flip collapse ($45.16\text{ dB} \to 24.35\text{ dB}$, $0.369\%$ spikes), confirming \texttt{naive\ub{}modulo\ub{}wrap\ub{}flip\ub{}spike}. With sparse boundary carries, \texttt{SATG-Dct3D (12x48x48, q=4)} reaches \textbf{55.03~dB at 0.0944~bpp} ($12{,}375\text{ B}$, $0.000\%$ spikes), achieving \textbf{42.6$\times$ lower bitrate and +4.47~dB higher PSNR} than \texttt{BlockDct3D (q=64)} ($50.56\text{ dB}$ at $4.0219\text{ bpp}$). \texttt{SATG-Tucker3D (8x32x32, q=24)} reaches $58.67\text{ dB}$ at $0.2363\text{ bpp}$ with fast $15.47\text{ ms}$ decoding, at the cost of $1195.87\text{ ms}$ HOSVD encoding.
+
+\begin{table}[!htbp]
+\centering
+\caption{Dataset 1A: Clean 12-bit iToF 3D raw phase video ($16 \times 256 \times 256$, $f_1 = 100\text{ MHz}$, $M = 4096$, $\mathrm{PEAK} = 4095$).}
+\label{tab:itof_1a}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X r r r r r r@{}}
+\toprule
+\textbf{Codec / Operating Point} & \textbf{Bytes} & \textbf{bpp} & \textbf{PSNR (dB)} & \textbf{Spikes (\%)} & \textbf{Enc (ms)} & \textbf{Dec (ms)} \\
+\midrule
+\texttt{SATG-Dct3D (12x48x48, q=4)} & 12,375 & \textbf{0.0944} & \textbf{55.03} & \textbf{0.000} & 132.09 & 31.43 \\
+\texttt{SATG-Dct3D (8x32x32, q=16)} & 9,557 & \textbf{0.0729} & \textbf{45.16} & \textbf{0.000} & 133.37 & 31.72 \\
+\texttt{SATG-Tucker3D (8x32x32, q=24)} & 30,969 & \textbf{0.2363} & \textbf{58.67} & \textbf{0.000} & 1195.87 & 15.47 \\
+\texttt{NaiveUnwrapMod (8x32x32, No G)} & 4,688 & 0.0358 & 24.35 & 0.369 & 131.39 & 31.27 \\
+\texttt{GlobalDct3D-ZeroJump (Raw Y)} & 15,998 & 0.1221 & 18.30 & 0.671 & 63.24 & 30.74 \\
+\texttt{PureTucker3D (Raw Y, 8x32x32)} & 47,120 & 0.3595 & 18.56 & 0.687 & 1219.52 & 14.68 \\
+\texttt{BlockDct3D (8x8x8, q=64)} & 527,164 & 4.0219 & 50.56 & 0.000 & 17.18 & 11.35 \\
+\texttt{BlockDct3D (8x8x8, q=240)} & 362,406 & 2.7649 & 39.50 & 0.000 & 15.59 & 11.46 \\
+\texttt{BlockDct3D (8x8x8, q=1200)} & 126,465 & 0.9649 & 28.17 & 0.016 & 13.70 & 10.85 \\
+\texttt{FramePngLuma (16b Lossless)} & 671,450 & 5.1228 & $\infty$ & 0.000 & 71.97 & 6.14 \\
+\texttt{DeltaZstd-3D (12b Lossless)} & 898,672 & 6.8563 & $\infty$ & 0.000 & 8.93 & 3.18 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Dual-Frequency Depth Reconstruction and Continuous-Torus Topological Absorption (Table~\ref{tab:itof_1b}).}
+Table~\ref{tab:itof_1b} evaluates downstream 3D metric depth reconstruction across paired $f_1 = 100\text{ MHz}$ ($\lambda_1/2 = 1.50\text{ m}$) and $f_2 = 120\text{ MHz}$ ($\lambda_2/2 = 1.25\text{ m}$) streams spanning the unambiguous Chinese-Remainder-Theorem (CRT) range $7.50\text{ m}$, using three decoders: (i) single-frequency phase-to-depth on known sheets, (ii) analytical Vernier beat-phase unwrapping, and (iii) exhaustive maximum-likelihood circular CRT (\texttt{ML-CRT}) minimizing wrapped angular distance on $(\mathbb{R}/M\mathbb{Z})^2$.
+
+\begin{table}[!htbp]
+\centering
+\caption{Dataset 1B: Single- and dual-frequency iToF 3D depth reconstruction ($f_1=100\text{ MHz} + f_2=120\text{ MHz}$, range $7.50\text{ m}$).}
+\label{tab:itof_1b}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X r r r r r r@{}}
+\toprule
+\textbf{Codec Pair ($f_1 + f_2$)} & \textbf{Tot.\ bpp} & \textbf{1-Freq (mm)} & \textbf{Vernier (mm)} & \textbf{Vern.\ Fly} & \textbf{ML-CRT (mm)} & \textbf{ML Fly} \\
+\midrule
+\texttt{SATG-Dct3D (12x48x48, q=4)} & \textbf{0.1995} & \textbf{2.66} & \textbf{2.65} & \textbf{0.000\%} & \textbf{2.65} & \textbf{0.000\%} \\
+\texttt{SATG-Dct3D (8x32x32, q=16)} & \textbf{0.1578} & \textbf{8.28} & \textbf{8.27} & \textbf{0.000\%} & \textbf{8.26} & \textbf{0.000\%} \\
+\texttt{NaiveUnwrapMod (No Carry G)} & 0.0735 & 90.89 & 8.30 & 0.000\% & 8.30 & 0.000\% \\
+\texttt{BlockDct3D (8x8x8, q=64)} & 8.7260 & 4.45 & 4.45 & 0.000\% & 3.03 & 0.000\% \\
+\texttt{BlockDct3D (8x8x8, q=1200)} & 2.1000 & 58.54 & 477.68 & 11.210\% & 515.94 & 9.189\% \\
+\texttt{DeltaZstd-3D (Lossless)} & 14.3375 & 0.00 & 0.11 & 0.000\% & 0.07 & 0.000\% \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\takeaway{Honest Mathematical Finding (Single-Frequency Collapse vs.\ Dual-Frequency Torus Absorption)}{%
+On single-frequency phase-to-depth conversion, omitting the carry stream $G$ (\texttt{NaiveUnwrapMod}) degrades depth RMSE by \textbf{10.98$\times$} ($90.89\text{ mm}$ vs.\ $8.28\text{ mm}$) because boundary wrap flips inject full $\pm 1.50\text{ m}$ errors. Unexpectedly, under continuous-circle dual-frequency Vernier and \texttt{ML-CRT} decoding, \texttt{NaiveUnwrapMod} achieves $8.30\text{ mm}$ ($0.000\%$ flying pixels): because $\hat{u} \bmod M$ shifts wrapped values by an \emph{exact integer period} $\pm M$, its projection onto the quotient circle $\mathbb{R}/M\mathbb{Z}$ remains continuous across interior sheet transitions (diverging only at $0\text{ m}/7.50\text{ m}$ range extremes). By contrast, low-rate \texttt{BlockDct3D (q=1200, 2.1000 bpp)} introduces \emph{non-integer} Gibbs oscillations across wrap cliffs, desynchronizing $(f_1, f_2)$ phases and triggering \textbf{9.189\%--11.210\% catastrophic flying pixels} ($477.68\text{--}515.94\text{ mm}$ RMSE) while consuming $10.5\times$ more bits than \texttt{SATG-Dct3D (0.1995 bpp, 2.65 mm)}.}
+
+\paragraph{Noisy Helical-Vortex 3D Phase and 2D Interferometry (Table~\ref{tab:vortex_and_2d}).}
+Dataset~2 injects Gaussian shot noise ($\sigma = 2.4$ counts) and a moving helical phase-vortex singularity ($\oint \nabla \phi \cdot d\ell = \pm 2\pi$, where global curl-free unwrapping is topologically impossible) into an 8-bit $16 \times 256 \times 256$ volume. Even with non-zero curl residues, \texttt{SATG-Dct3D} achieves $30.01\text{--}34.05\text{ dB}$ across $0.1370\text{--}0.4981\text{ bpp}$, outperforming matched-rate \texttt{FrameJpegLuma (Q=15)} ($26.17\text{ dB}$ at $0.4236\text{ bpp}$) by \textbf{+7.88~dB} and \texttt{BlockDct3D (q=120)} ($23.72\text{ dB}$ at $0.6774\text{ bpp}$) by \textbf{+10.33~dB}, though at bitrates $\ge 1.09\text{ bpp}$ \texttt{FrameJpegLuma (Q=75)} reaches $36.96\text{ dB}$ in $2.74\text{ ms}$. On Dataset~3 ($1 \times 512 \times 512$ 8-bit 2D interferogram via isolated \texttt{decode(\&[u8])}), \texttt{SATG-2D} reaches $47.15\text{ dB}$ at $0.0488\text{ bpp}$ ($1{,}598\text{ B}$), using $17.3\times$ fewer bits than \texttt{FrameJpegLuma-2D (Q=75)} ($39.69\text{ dB}$ at $0.8441\text{ bpp}$).
+
+\begin{table}[!htbp]
+\centering
+\caption{Datasets 2 \& 3: Noisy helical-vortex 8-bit 3D phase ($16 \times 256 \times 256$) and 2D interferogram ($1 \times 512 \times 512$).}
+\label{tab:vortex_and_2d}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X r r r r r r@{}}
+\toprule
+\textbf{Dataset \& Codec Operating Point} & \textbf{Bytes} & \textbf{bpp} & \textbf{PSNR (dB)} & \textbf{Spikes (\%)} & \textbf{Enc (ms)} & \textbf{Dec (ms)} \\
+\midrule
+D2: \texttt{SATG-Dct3D (6x24x24, q=18)} & 17,955 & 0.1370 & 30.01 & 0.029 & 133.47 & 31.84 \\
+D2: \texttt{SATG-Dct3D (8x40x40, q=10)} & 25,634 & 0.1956 & 31.90 & 0.012 & 133.80 & 31.76 \\
+D2: \texttt{SATG-Dct3D (12x72x72, q=6)} & 65,292 & \textbf{0.4981} & \textbf{34.05} & \textbf{0.004} & 134.64 & 32.24 \\
+D2: \texttt{NaiveUnwrapMod (8x40x40, No G)} & 13,151 & 0.1003 & 20.03 & 1.058 & 131.79 & 31.28 \\
+D2: \texttt{BlockDct3D (8x8x8, q=120)} & 88,790 & 0.6774 & 23.72 & 0.150 & 13.14 & 10.64 \\
+D2: \texttt{FrameJpegLuma (Q=15)} & 55,518 & 0.4236 & 26.17 & 0.119 & 2.18 & 1.70 \\
+D2: \texttt{FrameJpegLuma (Q=75)} [High-rate fast] & 142,880 & 1.0901 & 36.96 & 0.000 & 2.74 & 2.39 \\
+D2: \texttt{FramePngLuma (8b Lossless)} & 602,391 & 4.5959 & $\infty$ & 0.000 & 21.05 & 3.72 \\
+\midrule
+D3 (2D): \texttt{SATG-2D decode(\&[u8]) (40x40)} & 1,598 & \textbf{0.0488} & \textbf{47.15} & \textbf{0.000} & 23.54 & 5.75 \\
+D3 (2D): \texttt{NaiveUnwrapMod-2D (No Carry G)} & 576 & 0.0176 & 26.44 & 0.227 & 22.96 & 5.52 \\
+D3 (2D): \texttt{BlockDct-2D (1x8x8, q=18)} & 48,620 & 1.4838 & 42.01 & 0.000 & 2.84 & 1.93 \\
+D3 (2D): \texttt{FrameJpegLuma-2D (Q=75)} & 27,660 & 0.8441 & 39.69 & 0.000 & 0.58 & 0.47 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Negative Controls: Four Regimes Where Existing Codecs Strictly Outperform SATG}
+
+Table~\ref{tab:negative_controls} reports four $16 \times 256 \times 256$ negative controls designed to test SATG outside modular phase sensing:
+\begin{enumerate}
+  \item \textbf{Non-Modular Perspective $1/z$ Game Z-Buffers (Dataset~4, 12-bit):} Foreground-background occlusion silhouettes exhibit arbitrary step heights $\Delta y \neq 2^q$. Causal lossless \texttt{DeltaZstd-3D} achieves \textbf{exact lossless reconstruction ($\infty\text{ dB}$) at 0.2269~bpp in 1.89~ms}, and \texttt{BlockDct3D} reaches $43.64\text{ dB}$ at $0.3851\text{ bpp}$ ($62.26\text{ dB}$ at $0.9632\text{ bpp}$), decisively beating \texttt{SATG-QuotientCarry} ($28.61\text{ dB}$ at $0.2342\text{ bpp}$) and \texttt{SATG-AutoBlind} ($31.30\text{ dB}$ at $1.1341\text{ bpp}$).
+  \item \textbf{Smooth Unwrapped Zero-Jump Volumes ($K = 0$, Dataset~5, 12-bit):} When the input contains no phase wraps, \texttt{SATG-QuotientCarry} emits zero carries and matches \texttt{GlobalDct3D-ZeroJump} to the exact byte ($646\text{ B}$, $0.0049\text{ bpp}$, $57.11\text{ dB}$), providing $0.00\text{ dB}$ benefit while paying $2.10\times$ higher encode latency ($133.42\text{ ms}$ vs.\ $63.59\text{ ms}$).
+  \item \textbf{Multiscale Natural High-Frequency 3D Textures (Dataset~6A, 8-bit):} At matched bitrates ($\sim 0.50\text{ bpp}$ and $\sim 1.58\text{--}1.82\text{ bpp}$), \texttt{SATG-AutoBlind} correctly falls back to \texttt{ZeroJump} yet still trails localized block quantization in both PSNR and speed (\texttt{FrameJpegLuma Q=18} reaches $27.84\text{ dB}$ at $0.5033\text{ bpp}$ in $2.40\text{ ms}$ vs.\ SATG's $27.35\text{ dB}$ at $0.5072\text{ bpp}$ in $200.61\text{ ms}$).
+  \item \textbf{3D i.i.d.\ Uniform 8-bit White Noise (Dataset~6B, Pigeonhole Verification):} Generated via \texttt{SplitMix64}, every lossless codec strictly exceeds $8.0000\text{ bpp}$ (\texttt{DeltaZstd-3D}: $8.0004\text{ bpp}$; \texttt{DeltaFlate2-3D}: $8.0015\text{ bpp}$; \texttt{FramePngLuma}: $8.0414\text{ bpp}$), matching \texttt{pigeonhole\ub{}3d\ub{}no\ub{}universal\ub{}lossless\ub{}encoder}, while lossy \texttt{SATG-AutoBlind} collapses to $11.74\text{ dB}$.
+\end{enumerate}
+
+\begin{table}[!htbp]
+\centering
+\caption{Negative Controls (Datasets 4, 5, 6A, 6B; $16 \times 256 \times 256$): regimes where SATG loses or yields zero gain.}
+\label{tab:negative_controls}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X r r r r r r@{}}
+\toprule
+\textbf{Negative Control \& Codec} & \textbf{Bytes} & \textbf{bpp} & \textbf{PSNR (dB)} & \textbf{Spikes (\%)} & \textbf{Enc (ms)} & \textbf{Dec (ms)} \\
+\midrule
+D4 ($1/z$ Depth): \texttt{SATG-QuotientCarry} & 30,696 & 0.2342 & 28.61 & 0.023 & 134.43 & 32.06 \\
+D4 ($1/z$ Depth): \texttt{SATG-AutoBlind (q=10)} & 148,645 & 1.1341 & 31.30 & 0.007 & 200.81 & 32.24 \\
+D4 ($1/z$ Depth): \texttt{BlockDct3D (q=320)} [WIN] & 50,477 & 0.3851 & \textbf{43.64} & 0.000 & 12.86 & 10.28 \\
+D4 ($1/z$ Depth): \texttt{BlockDct3D (q=32)} [WIN] & 126,242 & 0.9632 & \textbf{62.26} & 0.000 & 13.54 & 10.55 \\
+D4 ($1/z$ Depth): \texttt{DeltaZstd-3D} [WIN] & 29,738 & \textbf{0.2269} & $\boldsymbol{\infty}$ & \textbf{0.000} & \textbf{1.89} & \textbf{1.67} \\
+\midrule
+D5 ($K=0$ Smooth): \texttt{SATG-QuotientCarry} & 646 & 0.0049 & 57.11 & 0.000 & 133.42 & 31.51 \\
+D5 ($K=0$ Smooth): \texttt{GlobalDct3D-ZeroJump} & 646 & 0.0049 & 57.11 & 0.000 & \textbf{63.59} & 31.22 \\
+\midrule
+D6A (Texture): \texttt{SATG-AutoBlind (q=14)} & 66,483 & 0.5072 & 27.35 & 0.000 & 200.61 & 31.61 \\
+D6A (Texture): \texttt{BlockDct3D (q=64)} [WIN] & 42,089 & \textbf{0.3211} & \textbf{27.38} & 0.000 & 12.79 & 10.24 \\
+D6A (Texture): \texttt{FrameJpegLuma (Q=18)} [WIN] & 65,967 & \textbf{0.5033} & \textbf{27.84} & 0.000 & \textbf{2.40} & \textbf{1.92} \\
+D6A (Texture): \texttt{SATG-AutoBlind (q=10)} & 207,060 & 1.5797 & 29.68 & 0.000 & 203.29 & 32.44 \\
+D6A (Texture): \texttt{FrameJpegLuma (Q=75)} [WIN] & 239,051 & 1.8238 & \textbf{30.94} & 0.000 & \textbf{3.76} & \textbf{3.38} \\
+\midrule
+D6B (Noise): \texttt{SATG-AutoBlind (Lossy)} & 211,758 & 1.6156 & 11.74 & 4.776 & 204.80 & 34.49 \\
+D6B (Noise): \texttt{DeltaZstd-3D (Lossless)} & 1,048,626 & \textbf{8.0004} & $\infty$ & 0.000 & 1.59 & 1.13 \\
+D6B (Noise): \texttt{DeltaFlate2-3D (Lossless)} & 1,048,769 & \textbf{8.0015} & $\infty$ & 0.000 & 15.82 & 1.14 \\
+D6B (Noise): \texttt{FramePngLuma (Lossless)} & 1,054,001 & \textbf{8.0414} & $\infty$ & 0.000 & 12.94 & 1.22 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Conclusion and Deployment Boundaries}
+
+Spectral Arithmetic Tensor Geometry yields substantial, mathematically grounded compression gains \emph{if and only if} the underlying signal lives on a periodic quotient $\mathbb{R}/2^q\mathbb{Z}$ whose unwrapped lift is spectrally compressible and whose wrap boundaries are sparser than the explicit crossover $k_{\mathrm{max}}$ formalized in \texttt{ModularRank.lean}. For low-to-medium-bitrate 3D iToF phase streams ($< 0.5\text{ bpp}$ per channel) and wrapped interferograms, pre-transform Neumann DCT-Poisson unwrapping paired with zero-bit Euclidean quotient prediction and sparse ternary boundary carries eliminates both Gibbs cliff leakage and CRT flying pixels while cutting bitrate by more than an order of magnitude relative to block-transform codecs. Conversely, whenever discontinuities lack a $2^q$ modulus (perspective $1/z$ depth maps, natural textures), when sub-5~ms real-time encoding at bitrates $\ge 1\text{ bpp}$ is required, or when lossless fidelity is needed on high-entropy data, standard causal delta coding (\texttt{DeltaZstd-3D}) and localized block transforms (\texttt{BlockDct3D}, \texttt{FrameJpegLuma}) remain strictly superior. Natural extensions of the unified Lean~4 quotient-carry core include periodic-boundary molecular dynamics worldlines and multi-plane complex wavefields, each requiring domain-specific distortion metrics beyond scalar PSNR.
+
+\begin{thebibliography}{10}
+\small\raggedright
+\bibitem{openai2026euclidean}
+OpenAI.
+\newblock \emph{Euclidean Geometry in the Asymptotic Spectrum of Tensors}.
+\newblock Preprint, November 24, 2026.
+\newblock \url{https://github.com/openai/math/blob/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/README.md}
+
+\bibitem{openai2026atg}
+OpenAI.
+\newblock \emph{Arithmetic Tensor Geometry}.
+\newblock Preprint, December 11, 2026.
+\newblock \url{https://github.com/openai/math/blob/main/preprints/Arithmetic-tensor-geometry-December-11-2026/README.md}
+
+\bibitem{alpoge2026atg}
+L.~Alp\"{o}ge and OpenAI.
+\newblock \emph{Exposition on Arithmetic Tensor Geometry}.
+\newblock Hexagon Math Preprint \texttt{2612.04265v2}, December 7, 2026.
+\newblock \url{https://hexagonmath.org/pdf/2612.04265v2}
+
+\bibitem{eto2026atg}
+T.~Eto.
+\newblock \emph{Notes on Asymptotic Spectrum and Arithmetic Tensor Geometry}.
+\newblock Hexagon Math Preprint \texttt{2612.01637v1}, December 13, 2026.
+\newblock \url{https://hexagonmath.org/2612.01637v1}
+
+\bibitem{feng2026atg}
+P.~Feng.
+\newblock \emph{On Dual-Metric Tensor Approximations and Arithmetic Tensor Geometry}.
+\newblock Preprint \texttt{arXiv:2612.21913v1}, December 14, 2026.
+\newblock \url{https://arxiv.org/html/2612.21913}
+
+\bibitem{gunter2026atg}
+D.~Gunter.
+\newblock \emph{Taking Arithmetic Tensor Geometry Apart}.
+\newblock Technical Commentary, December 14, 2026.
+\newblock \url{https://medium.com/@rantnrave31/taking-arithmetic-tensor-geometry-apart-3122f2d92d75}
+
+\bibitem{bryant2026atg}
+R.~Bryant and P.~Tupper.
+\newblock \emph{Bounds and Constructions in Arithmetic Tensor Geometry}.
+\newblock Preprint \texttt{arXiv:2612.34058v1}, December 21, 2026.
+\newblock \url{https://arxiv.org/html/2612.34058v1}
+
+\bibitem{ghiglia1994unwrap}
+D.~C. Ghiglia and L.~A. Romero.
+\newblock Robust two-dimensional weighted and unweighted phase unwrapping that uses fast transforms and iterative methods.
+\newblock \emph{Journal of the Optical Society of America A}, 11(1):107--117, 1994.
+
+\bibitem{delathauwer2000hosvd}
+L.~De~Lathauwer, B.~De~Moor, and J.~Vandewalle.
+\newblock A multilinear singular value decomposition.
+\newblock \emph{SIAM Journal on Matrix Analysis and Applications}, 21(4):1253--1278, 2000.
+\end{thebibliography}
+
+\end{document}
