@@ -1,7 +1,7 @@
 # Spectral Arithmetic Tensor Geometry (SATG)
 
 **Author:** Isamu K. Onishi (Independent Researcher, Japan; ORCID: `0009-0009-8467-1373`)  
-**Zenodo Archive DOI:** `10.5281/zenodo.25632951` (`v1.0.0`)  
+**Zenodo Companion Paper DOIs (`v1.0.0`):** Paper I: `10.5281/zenodo.25632951` | Paper II: `10.5281/zenodo.25633279` | Paper III: `10.5281/zenodo.25633281`  
 **Repository:** `https://github.com/ioio0024/spectral-arithmetic-tensor-geometry`
 
 Mechanized dual-metric algebraic boundaries in **Lean 4 (`v4.37.1`)** (**52 kernel-verified theorems**, `0 sorry`, zero custom axioms) and an oracle-free, memory-safe **native Rust codec suite (`satg_codec`)** spanning three complementary physical domains:
@@ -51,9 +51,9 @@ $$U = Y + M \cdot K, \qquad \hat{U} = \mathcal{S}_{\Delta}(U), \qquad \hat{K}_{\
   - `tests/security_and_roundtrip.rs` (7 tests), `tests/md_security_and_roundtrip.rs` (3 tests), & `tests/cgh_security_and_roundtrip.rs` (6 tests): Round-trip accuracy, negative-sheet Euclidean division invariants, decompression-bomb / forged-SVD-or-Tucker-header / struct-literal validation defenses, CRC32 corruption detection, and 3,500+ deterministic randomized fuzz cases across all decoders.
   - `src/bin/evaluate.rs`, `src/bin/evaluate_md.rs`, & `src/bin/evaluate_cgh.rs`: Reproducible single-threaded `--release` benchmarks for Track 1 (8 tables), Track 2 (5 MD datasets, 29 operating points), and Track 3 (5 CGH datasets, 30 operating points).
 - `paper/`: Self-contained companion English technical manuscripts and compiled PDFs:
-  - **Paper I (Track 1)**: `paper/satg_track1_paper.tex` and `paper/satg_track1_paper.pdf` (*3D Space-Time Modular Phase Streams*).
-  - **Paper II (Track 2)**: `paper/satg_track2_md_paper.tex` and `paper/satg_track2_md_paper.pdf` (*Periodic-Boundary Molecular Dynamics Trajectories*).
-  - **Paper III (Track 3)**: `paper/satg_track3_cgh_paper.tex` and `paper/satg_track3_cgh_paper.pdf` (*3D Wavefields and Phase-Only Computer-Generated Holograms*).
+  - **Paper I (Track 1, Zenodo DOI `10.5281/zenodo.25632951`)**: `paper/satg_track1_paper.tex` and `paper/satg_track1_paper.pdf` (*3D Space-Time Modular Phase Streams*).
+  - **Paper II (Track 2, Zenodo DOI `10.5281/zenodo.25633279`)**: `paper/satg_track2_md_paper.tex` and `paper/satg_track2_md_paper.pdf` (*Periodic-Boundary Molecular Dynamics Trajectories*).
+  - **Paper III (Track 3, Zenodo DOI `10.5281/zenodo.25633281`)**: `paper/satg_track3_cgh_paper.tex` and `paper/satg_track3_cgh_paper.pdf` (*3D Wavefields and Phase-Only Computer-Generated Holograms*).
 
 ## Quickstart: Verification & Benchmarks
 

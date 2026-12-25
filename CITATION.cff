@@ -1,6 +1,6 @@
 cff-version: 1.2.0
-message: "If you use this software, Lean 4 formalization, or manuscripts, please cite them using the metadata below."
-title: "Spectral Arithmetic Tensor Geometry (SATG): Mechanized Dual-Metric Boundaries in Lean 4 and Native Rust Codecs for 3D Modular Phase Video, Periodic-Boundary Molecular Dynamics, and Phase-Only Computer-Generated Holograms"
+message: "If you use this software, Lean 4 formalization, or companion manuscripts, please cite the relevant paper DOI below."
+title: "Spectral Arithmetic Tensor Geometry (SATG): Lean 4 Formalization and Native Rust Codecs (Tracks 1-3)"
 version: "1.0.0"
 doi: "10.5281/zenodo.25632951"
 date-released: "2026-12-25"
@@ -11,13 +11,25 @@ authors:
     given-names: "Isamu K."
     affiliation: "Independent Researcher, Japan"
     orcid: "0009-0009-8467-1373"
-keywords:
-  - "Arithmetic Tensor Geometry"
-  - "Lean 4"
-  - "Formal Verification"
-  - "Phase Unwrapping"
-  - "Time-of-Flight"
-  - "Molecular Dynamics"
-  - "Computer-Generated Holography"
-  - "Angular Spectrum Method"
-  - "Rust"
+references:
+  - type: article
+    title: "Spectral Arithmetic Tensor Geometry for 3D Space-Time Modular Phase Streams: Mechanized Dual-Metric Boundaries in Lean 4 and Zero-Bit Quotient-Carry Compression"
+    doi: "10.5281/zenodo.25632951"
+    year: 2026
+    authors:
+      - family-names: "Onishi"
+        given-names: "Isamu K."
+  - type: article
+    title: "Spectral Arithmetic Tensor Geometry for Periodic-Boundary Molecular Dynamics Trajectories: Mechanized Quotient-Torus Zero-Carry Dichotomy in Lean 4 and Spatiotemporal Worldline Compression"
+    doi: "10.5281/zenodo.25633279"
+    year: 2026
+    authors:
+      - family-names: "Onishi"
+        given-names: "Isamu K."
+  - type: article
+    title: "Spectral Arithmetic Tensor Geometry for 3D Wavefields and Phase-Only Computer-Generated Holograms: Mechanized Calibrated vs. Dispersive SLM Carry Dichotomy in Lean 4 and Angular-Spectrum Diffraction Compression"
+    doi: "10.5281/zenodo.25633281"
+    year: 2026
+    authors:
+      - family-names: "Onishi"
+        given-names: "Isamu K."
