@@ -1,0 +1,556 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,margin=20mm,headheight=14pt]{geometry}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{fancyhdr}
+\usepackage[hyphens]{url}
+\usepackage{hyperref}
+
+\Urlmuskip=0mu plus 2mu\relax
+
+\definecolor{primary}{RGB}{18,68,122}
+\definecolor{accent}{RGB}{186,62,29}
+\definecolor{tealacc}{RGB}{16,118,110}
+\definecolor{muted}{RGB}{92,102,114}
+\definecolor{boxbg}{RGB}{242,246,251}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=primary,
+  pdftitle={Spectral Arithmetic Tensor Geometry for Periodic-Boundary Molecular Dynamics Trajectories},
+  pdfauthor={Isamu Onishi}
+}
+
+\setlength{\parskip}{4.5pt plus 1.5pt minus 1pt}
+\setlength{\parindent}{0pt}
+\emergencystretch=1.5em
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{muted}Spectral Arithmetic Tensor Geometry (Track 2: PBC-MD)}
+\fancyhead[R]{\small\color{muted}Lean 4 Quotient-Torus Proofs \& Rust Worldline Codec}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Breakable underscore helper for Lean 4 and Rust identifiers
+\newcommand{\ub}{\_\allowbreak}
+
+\newcommand{\takeaway}[2]{%
+  \vspace{4pt}\noindent\colorbox{boxbg}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{3pt}\textbf{\color{primary}#1:}\hspace{0.4em}#2\vspace{3pt}%
+    }%
+  }\vspace{4pt}%
+}
+
+\title{\vspace{-10mm}\textbf{\LARGE Spectral Arithmetic Tensor Geometry for Periodic-Boundary Molecular Dynamics Trajectories:}\\[4pt]
+\large Mechanized Quotient-Torus Zero-Carry Dichotomy in Lean 4 and Spatiotemporal Worldline Compression}
+\author{\textbf{Isamu Onishi}\\
+\small Independent Researcher, Japan}
+\date{\small December 25, 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+\noindent
+Molecular dynamics (MD) simulations under periodic boundary conditions (PBC) generate massive $N_{\mathrm{atoms}} \times 3 \times T$ particle trajectories wrapped modulo orthorhombic simulation boxes $[0, L_x) \times [0, L_y) \times [0, L_z)$. When atoms drift or oscillate across periodic walls, raw fundamental-domain coordinates exhibit discontinuous $\pm L_d$ jumps that defeat global temporal transforms and low-rank decompositions, whereas existing trajectory compressors such as TNG and GROMACS XTC rely on local temporal differential pulse-code modulation (DPCM) or intra-frame spatial deltas without exploiting long-horizon collective normal modes or phonon coherence. Extending the dual-metric algebraic core of \emph{Spectral Arithmetic Tensor Geometry} (SATG) from Eulerian dyadic phase grids ($T \times H \times W$, modulus $2^q$) to Lagrangian particle worldlines under \emph{arbitrary integer box moduli} $M_d \ge 2$ (covering both non-dyadic fixed-precision \texttt{.xtc} grids and $16$-bit fractional grids), we contribute: (i) eight new kernel-verified theorems in Lean~4 (\texttt{v4.37.1}, \texttt{formal/SATG/PeriodicMD.lean}, expanding the audited SATG formal core to 44 theorems with \texttt{0 sorry} and zero custom axioms); and (ii) a memory-safe (\texttt{\#![forbid(unsafe\ub{}code)]}), oracle-free native Rust PBC-MD codec (\texttt{.sgmd} v1) evaluated in single-threaded \texttt{--release} mode against closed-loop Minimum-Image Temporal Velocity DPCM (TNG-style) and intra-frame spatial-chain delta coding (XTC-style). Algebraically, we prove a sharp \emph{Quotient-Torus vs.\ Fundamental-Domain Carry Dichotomy}: unlike single-channel optical phase sensors where sparse boundary carries $\delta_k \in \{-1,0,+1\}$ are mandatory, carry-free modulo projection $\hat{u} \bmod_{\mathrm{euclid}} M_d$ (\texttt{TorusZeroCarry}) preserves single-atom Minimum-Image Convention (MIC) errors ($-l$) and cross-boundary pairwise covalent bond vectors ($-(l_a - l_b)$) with \emph{zero carry bits} whenever $|l| < M_d/2$, while adding sparse Euclidean quotient carries (\texttt{FundamentalDomainCarry}) eliminates $[0, L_d)$ box-boundary flips at only $+0.0106\text{--}0.0118\text{ bpc}$ ($+27.93\text{--}29.48\text{ dB}$ fundamental-domain PSNR). Empirically, on solvated helical macromolecular chains ($M=[4800,4800,5200]$) and anharmonic phonon crystals ($M=[65536]^3$), coupled spatiotemporal SVD-DCT reduces bitrate by $2.62\times\text{--}2.81\times$ relative to TNG-style MIC velocity DPCM ($4.09\times\text{--}4.47\times$ vs.\ XTC) at comparable $\sim 0.05\text{--}0.08\text{ \AA}$ MIC RMSD. Conversely, we report honestly that closed-loop TNG velocity DPCM guarantees $4.22\times\text{--}5.43\times$ tighter single-axis $L_\infty$ maximum error, $5.27\times\text{--}5.82\times$ lower end-to-end diffusion displacement error, and $\sim 7.5\times$ faster encoding, and strictly outperforms SATG-MD on uncorrelated Brownian Markov liquids, Nyquist-aliased coarse-stride dumps ($|\Delta u| \ge L_d/2$), and non-periodic open clusters.
+\end{abstract}
+
+\section{Introduction: From Eulerian Phase Grids to Lagrangian Periodic Boxes}
+
+Large-scale molecular dynamics (MD) packages such as GROMACS~\cite{berendsen1995gromacs,abraham2015gromacs} evolve $N_{\mathrm{atoms}}$ interacting particles across $T$ saved time frames inside a periodic simulation cell. On quantized integer grids of per-axis resolution $M_d \ge 2$ and physical box lengths $L_d > 0$ ($d \in \{x, y, z\}$, tick size $\Delta_d = L_d / M_d$), a trajectory is stored as a wrapped 3-way integer array
+\begin{equation}
+  Y \in \prod_{d \in \{x,y,z\}} \bigl([0, M_d) \cap \mathbb{Z}\bigr)^{N_{\mathrm{atoms}} \times T}, \qquad Y_{a,d,t} = U_{a,d,t} \bmod_{\mathrm{euclid}} M_d,
+  \label{eq:pbc_obs}
+\end{equation}
+where $U_{a,d,t} = Y_{a,d,t} + M_d K_{a,d,t} \in \mathbb{Z}$ denotes the continuous-sheet Lagrangian worldline and $K_{a,d,t} \in \mathbb{Z}$ counts cumulative periodic box crossings. Standard production formats quantize coordinates onto either non-dyadic fixed-tick grids (e.g., $0.001\text{ nm} = 0.01\text{ \AA}$ ticks yielding $M = [4800, 4800, 5200]$ for a $48 \times 48 \times 52\text{ \AA}^3$ box in GROMACS XTC~\cite{spangberg2011tng,abraham2015gromacs}) or dyadic fractional grids ($M_d = 2^{16} = 65536$).
+
+\paragraph{Relation to Arithmetic Tensor Geometry and Companion Paper~I.}
+Recent preprints on \emph{Arithmetic Tensor Geometry} (ATG)~\cite{openai2026euclidean,openai2026atg,eto2026integers,feng2026atg,bryant2026atg} study asymptotic circuit lower bounds under simultaneous Archimedean ($2^{-b}\mathbb{Z}$) and $2$-adic ($2^q\mathbb{Z}$) tolerances where $2^q\mathbb{Z}$ jumps are freely discarded. In Companion Paper~I~\cite{onishi2026track1} (Track~1), we bridged ATG to constructive compression for \emph{Eulerian} 3D space-time sensor grids ($T \times H \times W$, power-of-two ADC modulus $M = 2^q$), proving that post-DFT/NTT jump removal fails algebraically and that zero-bit Euclidean quotient prediction $\hat{k} = \lfloor \hat{u}/M \rfloor_{\mathrm{euclid}}$ paired with sparse ternary boundary carries $\delta_k \in \{-1, 0, +1\}$ is mandatory for single-channel sensor arrays living on $[0, 2^q)$.
+
+Lagrangian PBC-MD trajectories pose three fundamentally different mathematical and algorithmic questions:
+\begin{enumerate}
+  \item \textbf{General Non-Dyadic Integer Box Moduli ($M_d \ge 2$):} Simulation boxes rarely have power-of-two tick counts along all axes. All modular unwrapping, quotient prediction, and Minimum-Image Convention (MIC) error bounds must hold for \emph{arbitrary} integer periods $M_d \ge 1$ (both even and odd), while still inheriting rank-collapse barriers if relaxed to continuum rings where $2$ is invertible.
+  \item \textbf{Quotient-Torus Physics vs.\ Fundamental-Domain Array Residency:} Unlike an iToF pixel whose integer value in $[0, 2^q)$ directly encodes range within an unambiguous interval, physical MD observables---pairwise interatomic forces, covalent bond lengths across periodic walls, radial distribution functions $g(r)$, and contact maps---depend \emph{only} on coordinates in the quotient flat torus $\mathbb{T}^3 = \prod_d (\mathbb{R}/L_d\mathbb{Z})$ evaluated under MIC. Does a lossy spectral worldline compressor need to transmit boundary-carry bits $\delta_k$ at all for MIC observables, and when do $[0, L_d)$ array consumers (such as naive spatial hash grids or rendering tools) still require $\delta_k$?
+  \item \textbf{Collective Low-Rank Modes vs.\ Closed-Loop DPCM Worst-Case Bounds:} Production MD codecs such as TNG~\cite{spangberg2011tng,lundborg2014tng} and XTC~\cite{abraham2015gromacs} apply local temporal velocity prediction or intra-frame spatial-triplet deltas. Global worldline unwrapping followed by coupled spatiotemporal SVD-DCT can capture macromolecular normal modes and crystal phonons across all $N_{\mathrm{atoms}} \times T$ samples simultaneously, but forfeits closed-loop per-sample uniform quantization bounds. A rigorous evaluation must quantify both the average bitrate advantage of spectral worldline compression \emph{and} its disadvantages in $L_\infty$ maximum error, Brownian Markov regimes, and coarse-stride Nyquist aliasing.
+\end{enumerate}
+
+\paragraph{Contributions.}
+\begin{itemize}
+  \item \textbf{Mechanized PBC-MD \& Quotient-Torus Theory in Lean~4 (\texttt{PeriodicMD.lean}):} Building on \texttt{Basic.lean} and \texttt{QuotientCarry.lean}, we prove eight new kernel-audited theorems (bringing the unified repository total in \texttt{FinalAudit.lean} to 44 theorems, \texttt{0 sorry}, zero custom axioms): exact periodicity and half-box identity of \texttt{wrapDiff} for general $M \ge 1$, oracle-free causal 1D worldline unwrapping and exact sheet-invariant diffusion displacement, sharp half-box Nyquist aliasing ($\Delta u = M/2 \implies -M$ sheet error), carry-free MIC positional and pairwise bond-vector sufficiency (\texttt{TorusZeroCarry}), mid-box phantom steric clash of non-unwrapped smoothing (with tight kernel-verified threshold $H \ge 3$), and rank-$0$ trajectory domain collapse when $2 \in R^\times$.
+  \item \textbf{Hardened Native Rust PBC-MD Codec \& Unhandicapped MD Baselines (\texttt{rust/}):} Under crate-wide \texttt{\#![forbid(unsafe\ub{}code)]}, we implement \texttt{md\ub{}trajectory.rs} (60-byte \texttt{.sgmd} v1 container, \texttt{WorldlineDct1D} and frame-0 anchored \texttt{CoupledSvdDct} with modified Gram-Schmidt basis synchronization, pre-decompression complexity guard \texttt{validate\ub{}md\ub{}svd\ub{}complexity}, and isolated \texttt{decode\ub{}md(\&[u8])}) alongside two genuine closed-loop baselines in \texttt{md\ub{}baselines.rs} (\texttt{MicVelocityDpcmZstd} and \texttt{XtcSpatialDeltaZstd}), verified across $10/10$ \texttt{--release} test suites and $6/6$ Lean + $6/6$ Rust destructive Track-2 mutants ($19/19$ Lean and $13/13$ Rust cumulative mutants killed).
+  \item \textbf{Balanced Five-Regime Benchmark (\texttt{evaluate\ub{}md.rs}):} Across 29 operating points spanning solvated macromolecular chains (\texttt{MD-1}), 16-bit phonon crystals (\texttt{MD-2}), uncorrelated Brownian Markov solvent (\texttt{MD-3}), Nyquist-aliased fast dimers (\texttt{MD-4}), and non-periodic open clusters (\texttt{MD-5}), we report exact bits per coordinate (\texttt{bpc}) counting every header and metadata byte alongside six physical distortion metrics.
+\end{itemize}
+
+\section{Mechanized Lagrangian Worldline and Quotient-Torus Algebra in Lean 4}
+\label{sec:lean_md}
+
+All formal definitions and proofs reside in \texttt{formal/SATG/PeriodicMD.lean} and compile under \texttt{leanprover/lean4:v4.37.1} with \texttt{autoImplicit = false}. Throughout \texttt{PeriodicMD.lean}, integer division \texttt{/} and remainder \texttt{\%} denote Lean's Euclidean operators (\texttt{Int.ediv} and \texttt{Int.emod}, satisfying $M \cdot (a / M) + (a \bmod M) = a$ and $0 \le a \bmod M < M$ for all $M \ge 1$).
+
+\subsection{Minimum-Image Principal Differences and Causal Worldline Unwrapping}
+
+\begin{definition}[Principal MIC Difference, Causal Worldline Unwrapper, and Pairwise MIC Vector]
+For any integer box modulus $M \in \mathbb{Z}$ and observed wrapped coordinate sequence $y : \mathbb{N} \to \mathbb{Z}$, \texttt{PeriodicMD.lean} defines:
+\begin{align}
+  \mathrm{wrapDiff}(M, \Delta) &\coloneqq \bigl((\Delta + \lfloor M/2 \rfloor) \bmod_{\mathrm{euclid}} M\bigr) - \lfloor M/2 \rfloor, \label{eq:wrapdiff} \\
+  \mathrm{worldlineUnwrap}(M, y, 0) &\coloneqq y(0), \nonumber \\
+  \mathrm{worldlineUnwrap}(M, y, t + 1) &\coloneqq \mathrm{worldlineUnwrap}(M, y, t) + \mathrm{wrapDiff}\bigl(M,\, y(t + 1) - y(t)\bigr), \label{eq:worldline_unwrap} \\
+  \mathrm{micDisp}(M, y_a, y_b) &\coloneqq \mathrm{wrapDiff}(M,\, y_a - y_b), \label{eq:mic_disp}
+\end{align}
+and types 3D trajectories over any ring $R$ as $\mathrm{Traj3D}\;N_{\mathrm{Atoms}}\;T\;R \coloneqq \mathrm{Tensor3}\;N_{\mathrm{Atoms}}\;3\;T\;R$. Crucially, $\mathrm{worldlineUnwrap}$ takes \emph{only} $(M, y)$ and receives zero oracle access to ground-truth unwrapped coordinates $u$.
+\end{definition}
+
+Note how Eq.~\eqref{eq:wrapdiff} handles both even and odd box moduli seamlessly: for even $M = 2H$, the half-open principal interval $[-\lfloor M/2 \rfloor,\, M - \lfloor M/2 \rfloor)$ is $[-H, H)$; for odd $M = 2H + 1$, it is $[-H, H + 1)$, containing exactly $M$ consecutive integer representatives in every case.
+
+\begin{theorem}[Exact Periodicity, Half-Box Identity, and Causal Worldline Unwrapping]
+Let $M \ge 1$ be any integer box modulus:
+\begin{enumerate}
+  \item \textbf{Periodicity and Sub-Nyquist Identity (\texttt{wrapDiff\ub{}periodic}, \texttt{wrapDiff\ub{}range\ub{}and\ub{}id}):} For all $\Delta, k \in \mathbb{Z}$, $\mathrm{wrapDiff}(M, \Delta + M k) = \mathrm{wrapDiff}(M, \Delta) \in [-\lfloor M/2 \rfloor,\, M - \lfloor M/2 \rfloor)$, and $\mathrm{wrapDiff}(M, \Delta) = \Delta$ whenever $-\lfloor M/2 \rfloor \le \Delta < M - \lfloor M/2 \rfloor$.
+  \item \textbf{Oracle-Free Worldline \& Diffusion Recovery (\texttt{worldline\ub{}unwrap\ub{}exact\ub{}up\ub{}to\ub{}initial\ub{}sheet}):} Suppose $y(t) = u(t) \bmod_{\mathrm{euclid}} M$ for all $t \in \mathbb{N}$. If every step up to horizon $T$ satisfies the sub-Nyquist velocity bound $-\lfloor M/2 \rfloor \le u(t+1) - u(t) < M - \lfloor M/2 \rfloor$ ($t < T$), then for all $t \le T$:
+  \begin{align}
+    \mathrm{worldlineUnwrap}(M, y, t) &= u(t) - M \lfloor u(0)/M \rfloor_{\mathrm{euclid}}, \nonumber \\
+    \mathrm{worldlineUnwrap}(M, y, t) - \mathrm{worldlineUnwrap}(M, y, 0) &= u(t) - u(0).
+  \end{align}
+  Thus Einstein mean-squared displacement $\langle \|u(t) - u(0)\|^2 \rangle$ and velocity autocorrelation are recovered \emph{identically} without knowing the unobservable initial sheet $\lfloor u(0)/M \rfloor_{\mathrm{euclid}}$.
+  \item \textbf{Sharp Half-Box Nyquist Velocity Aliasing No-Go (\texttt{worldline\ub{}unwrap\ub{}half\ub{}box\ub{}aliasing}):} In an even box $M = 2H$ ($H \ge 1$), a single step of exact half-box displacement $u(0) = 0,\, u(1) = H$ yields $\mathrm{worldlineUnwrap}(M, y, 1) = -H \neq u(1)$, incurring a permanent full-box sheet error $\mathrm{worldlineUnwrap}(M, y, 1) - u(1) = -M$.
+\end{enumerate}
+\end{theorem}
+
+\subsection{The Quotient-Torus Zero-Carry vs.\ Fundamental-Domain Carry Dichotomy}
+
+Once $\tilde{u}(t) = \mathrm{worldlineUnwrap}(M, y, t) = y(t) + M k(t)$ is compressed by a lossy spectral operator into $\hat{u}(t) = \tilde{u}(t) - l(t)$, the decoder must project $\hat{u}(t)$ back into $[0, M)$. In Track~1~\cite{onishi2026track1} (\texttt{QuotientCarry.lean}), we proved that naive modulo projection $\hat{y}_{\mathrm{mod}} = \hat{u} \bmod_{\mathrm{euclid}} M$ suffers $\pm M - l$ spikes in the Euclidean fundamental-domain metric $|\hat{y}_{\mathrm{mod}} - y|$ whenever $y$ lies within $|l|$ ticks of $0$ or $M$ (\texttt{naive\ub{}modulo\ub{}wrap\ub{}flip\ub{}spike}, \texttt{naive\ub{}modulo\ub{}upper\ub{}wrap\ub{}flip\ub{}spike}). Remarkably, under the periodic quotient-torus metric $\mathrm{wrapDiff}(M, \cdot)$ that governs MD force fields and geometry, those $\pm M$ boundary flips vanish identically:
+
+\begin{theorem}[Quotient-Torus Zero-Carry Sufficiency for Single Atoms and Cross-Boundary Bonds]
+Let $M \ge 1$ and $\hat{u} = y + M k - l$ (resp.\ $\hat{u}_a = (y_a + M k_a) - l_a$ and $\hat{u}_b = (y_b + M k_b) - l_b$ for two atoms $a, b$, including covalently bonded pairs straddling a periodic wall with $k_a \neq k_b$):
+\begin{enumerate}
+  \item \textbf{Single-Coordinate MIC Error Exactness (\texttt{torus\ub{}zero\ub{}carry\ub{}error\ub{}exact}):} Whenever $-\lfloor M/2 \rfloor \le -l < M - \lfloor M/2 \rfloor$, carry-free modulo reconstruction $\hat{y}_{\mathrm{mod}} = \hat{u} \bmod_{\mathrm{euclid}} M$ satisfies
+  \begin{equation}
+    \mathrm{wrapDiff}\bigl(M,\, (\hat{u} \bmod_{\mathrm{euclid}} M) - y\bigr) = -l
+  \end{equation}
+  with \textbf{zero transmitted carry bits}.
+  \item \textbf{Pairwise Bond \& Contact Vector Fidelity (\texttt{mic\ub{}pairwise\ub{}zero\ub{}carry\ub{}error\ub{}bound}):} Whenever both the true bond displacement $d_{ab} = (y_a + M k_a) - (y_b + M k_b)$ and the perturbed displacement $d_{ab} - (l_a - l_b)$ lie in $[-\lfloor M/2 \rfloor,\, M - \lfloor M/2 \rfloor)$, carry-free wrapped coordinates preserve pairwise MIC displacement up to the exact differential spectral error:
+  \begin{align}
+    \mathrm{micDisp}(M,\, \hat{u}_a \bmod_{\mathrm{euclid}} M,\, \hat{u}_b \bmod_{\mathrm{euclid}} M) - \mathrm{micDisp}(M, y_a, y_b) &= -(l_a - l_b), \nonumber \\
+    \bigl|\mathrm{micDisp}(M,\, \hat{u}_a \bmod_{\mathrm{euclid}} M,\, \hat{u}_b \bmod_{\mathrm{euclid}} M) - \mathrm{micDisp}(M, y_a, y_b)\bigr| &\le |l_a| + |l_b|.
+  \end{align}
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[When Sparse Carries Are Still Needed: \texttt{FundamentalDomainCarry}]
+If a downstream consumer compares raw $[0, M)$ coordinate arrays without MIC wrapping (e.g., direct visualizers that draw bonds across the screen when an atom flips from $0.01\text{ \AA}$ to $L_d - 0.01\text{ \AA}$, or static domain-decomposition bin assignments), \texttt{FundamentalDomainCarry} transmits the sparse non-zero residuals $\delta_k = k - \lfloor \hat{u}/M \rfloor_{\mathrm{euclid}}$ from \texttt{QuotientCarry.lean} (\texttt{carry\ub{}residual\ub{}ternary}, \texttt{reconstruct\ub{}with\ub{}carry\ub{}exact\ub{}error}), restoring exact fundamental-domain residency $\mathrm{clamp}_{[0,M-1]}(y - l)$ across every periodic wall.
+\end{remark}
+
+\subsection{Catastrophic Mid-Box Phantom Clashes and Real-Ring Rank Collapse}
+
+Why not apply temporal DCT or low-rank SVD directly to raw $[0, M)$ trajectory coordinates without worldline unwrapping? Theorem~\ref{thm:phantom} proves that linear smoothing across a small sub-Nyquist boundary crossing teleports the atom to the \emph{exact center of the simulation box}, creating artificial steric clashes and bond ruptures of magnitude $L_d / 2$:
+
+\begin{theorem}[Mid-Box Phantom Steric Clash and Continuum Rank Collapse]
+\label{thm:phantom}
+Formalized in \texttt{PeriodicMD.lean}:
+\begin{enumerate}
+  \item \textbf{Mid-Box Phantom Clash (\texttt{raw\ub{}wrapped\ub{}midpoint\ub{}phantom\ub{}clash}):} Let $M = 2H$ with $H \ge 3$ (so a step of $+2 < H$ ticks is strictly sub-Nyquist). When an atom crosses the periodic wall from $y_0 = M - 1$ to $y_1 = 1$ (passing through $y_{\mathrm{true}} = 0$ with true MIC step $\mathrm{wrapDiff}(M, y_1 - y_0) = +2$), the unwrapped midpoint is $0$, whereas raw linear averaging produces $y_{\mathrm{rawAvg}} = (y_0 + y_1)/2 = H$ in the middle of the box, incurring the \textbf{maximum possible} MIC torus error $\mathrm{wrapDiff}(M, y_{\mathrm{rawAvg}} - y_{\mathrm{true}}) = -H = -M/2$. (Notably, the Lean~4 kernel caught that $H \ge 2$ is false at $H = 2, M = 4$ where $\mathrm{wrapDiff}(4, -2) = -2 \neq +2$; tightening to $H \ge 3$ is exact and guarded by Mutant~\texttt{L\ub{}MD5}.)
+  \item \textbf{3D Trajectory Domain Collapse When $2 \in R^\times$ (\texttt{domain\ub{}collapse\ub{}traj3d\ub{}of\ub{}two\ub{}invertible}):} Over any commutative ring $R$ with $2 \cdot u = 1$ (such as $\mathbb{R}$), unconstrained $2^q$-modular decomposition of any $\mathrm{Traj3D}\;N_{\mathrm{Atoms}}\;T\;R$ collapses trivially to outer-product rank~$0$ ($Z = 0, L = 0$).
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[!htbp]
+\centering
+\caption{Track~2 kernel-audited Lean~4 (\texttt{v4.37.1}) theorems in \texttt{formal/SATG/PeriodicMD.lean} (extending the 36 shared core theorems of Companion Paper~I~\cite{onishi2026track1} to 44 audited theorems in \texttt{FinalAudit.lean}).}
+\label{tab:lean_md}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Theorem Identifier (\texttt{SATG.*})} & \textbf{Mechanized Statement \& Physical Significance} \\
+\midrule
+\texttt{wrapDiff\ub{}periodic} & $\mathrm{wrapDiff}(M, \Delta + M k) = \mathrm{wrapDiff}(M, \Delta)$ for all $M, \Delta, k \in \mathbb{Z}$. \\
+\texttt{wrapDiff\ub{}range\ub{}and\ub{}id} & Range $[-\lfloor M/2\rfloor, M-\lfloor M/2\rfloor)$ and exact identity on sub-Nyquist steps for all $M \ge 1$ (even or odd). \\
+\texttt{worldline\ub{}unwrap\ub{}exact\ub{}up\ub{}to\ub{}initial\ub{}sheet} & Causal recovery of $u(t) - M\lfloor u(0)/M\rfloor$ and exact sheet-invariant diffusion displacement $u(t) - u(0)$. \\
+\texttt{worldline\ub{}unwrap\ub{}half\ub{}box\ub{}aliasing} & Half-box step $\Delta u = H$ ($M=2H, H \ge 1$) aliases to $-H$, proving permanent $-M$ sheet error. \\
+\texttt{torus\ub{}zero\ub{}carry\ub{}error\ub{}exact} & Zero-carry modulo $\hat{u} \bmod M$ achieves exact MIC error $-l$ whenever $-\lfloor M/2\rfloor \le -l < M-\lfloor M/2\rfloor$. \\
+\texttt{mic\ub{}pairwise\ub{}zero\ub{}carry\ub{}error\ub{}bound} & Zero-carry modulo preserves cross-boundary MIC bond vector up to $-(l_a - l_b)$, bounded by $|l_a| + |l_b|$. \\
+\texttt{raw\ub{}wrapped\ub{}midpoint\ub{}phantom\ub{}clash} & Raw linear midpoint across $2H-1 \to 1$ ($H \ge 3$) lands at $H$, suffering worst-case $-M/2$ MIC clash. \\
+\texttt{domain\ub{}collapse\ub{}traj3d\ub{}of\ub{}two\ub{}invertible} & Any $N_{\mathrm{Atoms}} \times 3 \times T$ trajectory collapses to CP rank~$0$ ($Z=0, L=0$) when $2$ is invertible in $R$. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Oracle-Free \texorpdfstring{\texttt{.sgmd}}{.sgmd} v1 Codec, Spatiotemporal SVD-DCT, and MD Baselines}
+\label{sec:md_codec}
+
+Figure~\ref{fig:md_pipeline} shows the Track~2 encoder/decoder architecture implemented in \texttt{rust/src/md\ub{}trajectory.rs}. Both \texttt{unwrap\ub{}worldlines\ub{}1d} and \texttt{encode\ub{}md} accept \emph{only} the validated \texttt{MdTrajectory} ($Y \in [0, M_d)$ plus \texttt{grid\ub{}moduli} and \texttt{box\ub{}lengths\ub{}angstrom}); the isolated decoder \texttt{decode\ub{}md(bytes: \&[u8]) -> Result<MdTrajectory, DecodeError>} operates strictly on untrusted byte slices under \texttt{\#![forbid(unsafe\ub{}code)]}.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=5.5mm and 6.5mm,
+  box/.style={draw=primary, thick, rounded corners=3pt, fill=boxbg, align=center, font=\footnotesize, minimum height=9.5mm, inner sep=4pt},
+  decbox/.style={draw=accent, thick, rounded corners=3pt, fill=accent!6, align=center, font=\footnotesize, minimum height=9.5mm, inner sep=4pt},
+  wire/.style={draw=black!75, thick, rounded corners=3pt, fill=gray!12, align=center, font=\footnotesize\bfseries, minimum height=9.5mm, inner sep=4.5pt},
+  arr/.style={-{Latex[length=2.2mm,width=1.6mm]}, thick, color=primary},
+  decarr/.style={-{Latex[length=2.2mm,width=1.6mm]}, thick, color=accent}
+]
+  \node[box] (in) {Wrapped PBC-MD $Y$\\$N_{\mathrm{atoms}} \times 3 \times T$\\$[0, M_d),\, [L_x,L_y,L_z]$};
+  \node[box, right=of in] (unw) {1D Causal Worldline\\Unwrap (Zero Oracle)\\$U = Y + M_d K_{\mathrm{est}}$};
+  \node[box, right=of unw] (spec) {Spectral Layer ($Z$)\\\texttt{WorldlineDct1D} or\\Frame-0 \texttt{CoupledSvdDct}};
+  \node[box, below=of spec] (carry) {Carry Policy ($G$)\\\texttt{TorusZeroCarry}: $G=\emptyset$\\\texttt{FundCarry}: $\delta_k$ + \texttt{zstd}};
+  \node[wire, left=of carry] (pkt) {60-Byte \texttt{.sgmd} v1\\Box Metadata + CRC32\\$+ Z + G$ (\texttt{\&[u8]})};
+  \node[decbox, left=of pkt] (dec) {Isolated \texttt{decode\ub{}md(\&[u8])}\\SVD MAC \& Bomb Guards\\$\hat{u}\bmod M_d$ or Carry Restore};
+
+  \draw[arr] (in) -- (unw);
+  \draw[arr] (unw) -- (spec);
+  \draw[arr] (spec) -- node[right, font=\scriptsize, color=muted] {$\hat{U}$} (carry);
+  \draw[arr] (unw.south) |- ([yshift=2mm]carry.west) -- (carry.west);
+  \draw[arr] (spec.south west) -- (pkt.north east);
+  \draw[arr] (carry) -- (pkt);
+  \draw[decarr] (pkt) -- (dec);
+\end{tikzpicture}
+\caption{Oracle-free SATG-MD pipeline (\texttt{md\ub{}trajectory.rs}). \texttt{TorusZeroCarry} omits payload $G$ ($g_{\mathrm{len}}=0$), whereas \texttt{FundamentalDomainCarry} transmits sparse boundary corrections $\delta_k = k_{\mathrm{est}} - \lfloor \hat{u}/M_d\rfloor_{\mathrm{euclid}}$.}
+\label{fig:md_pipeline}
+\end{figure}
+
+\subsection{Worldline 1D-DCT and Frame-0 Anchored Coupled Spatiotemporal SVD-DCT}
+
+Let $W = 3 N_{\mathrm{atoms}}$ denote the number of scalar worldlines $u_{w,t}$ ($w = 3a + d$, $t \in \{0,\dots,T-1\}$). \texttt{MdSpectralMode} provides two complementary transforms compressed via \texttt{zstd} at shared level~3:
+\begin{enumerate}
+  \item \textbf{Per-Worldline 1D-DCT (\texttt{WorldlineDct1D\{kt\}}):} Applies an $O(T \log T)$ orthonormal 1D DCT-II along each unwrapped worldline, retains the lowest $k_t \in [1, T]$ temporal frequencies quantized with uniform step $\Delta_{\mathrm{quant}}$, packs coefficients in subband-major planes $\mathrm{planes}[f \cdot W + w]$ with per-axis DC DPCM across consecutive atoms ($f = 0$), and reconstructs $\hat{u}$ via inverse DCT-III in $\sim 4\text{ ms}$ encode / $\sim 2\text{ ms}$ decode for $512 \times 3 \times 128$ trajectories.
+  \item \textbf{Frame-0 Anchored Coupled Spatiotemporal SVD-DCT (\texttt{CoupledSvdDct\{r\ub{}spatial, kt\}}):} Macromolecular normal modes and crystal phonons exhibit strong cross-atom correlation across the $W \times T$ displacement matrix. First, each worldline is anchored exactly at frame~$0$ ($a_w = u_{w,0}$, serialized losslessly via per-axis DPCM so $t = 0$ has zero error), forming $\Delta U_{w,t} = u_{w,t} - a_w$. Next, we form the $T \times T$ dual temporal Gram matrix $G_T = \Delta U^\top \Delta U$ ($T \le 512$) and extract its top $r = r_{\mathrm{spatial}}$ eigenvectors $V_r \in \mathbb{R}^{r \times T}$ via cyclic Jacobi sweeps. Each temporal mode $v_m \in \mathbb{R}^T$ is smoothed and quantized in the 1D DCT-II domain ($k_t$ retained coefficients scaled by $16384$ into \texttt{i16}), inverse-transformed to $\tilde{V}_r$, and \textbf{deterministically re-orthonormalized via modified Gram-Schmidt (\texttt{orthonormalize\ub{}rows}) identically on both encoder and decoder}. Projecting $\Delta U$ onto the synchronized orthonormal basis $\tilde{V}_r$ yields mode-major spatial loadings $L_{m,w} = \mathrm{round}\bigl((\Delta U\,\tilde{v}_m^\top)_w / \Delta_{\mathrm{quant}}\bigr)$, reconstructing $\hat{u}_{w,t} = \mathrm{round}\bigl(a_w + \Delta_{\mathrm{quant}} \sum_{m=0}^{r-1} L_{m,w} \tilde{V}_{m,t}\bigr)$ in $\sim 1.1\text{--}1.5\text{ ms}$ decode time.
+\end{enumerate}
+
+\subsection{60-Byte \texttt{.sgmd} v1 Wire Format, Security Hardening, and Closed-Loop MD Baselines}
+
+Table~\ref{tab:sgmd_wire} specifies the fixed 60-byte \texttt{.sgmd} v1 header. Every byte of this header (including the 12-byte \texttt{grid\ub{}moduli} and 12-byte \texttt{box\ub{}lengths\ub{}angstrom}), together with $z_{\mathrm{len}}$ and $g_{\mathrm{len}}$, is included in $\mathrm{bpc} = 8 \cdot \mathrm{Bytes} / (3 N_{\mathrm{atoms}} T)$. Before any \texttt{zstd} decompression or buffer allocation, \texttt{decode\ub{}md} verifies the IEEE CRC32 checksum, enforces $3 N_{\mathrm{atoms}} T \le 16{,}777{,}216$ (\texttt{MAX\ub{}VOXELS}), caps \texttt{zstd} output streams at \texttt{expected\ub{}z\ub{}raw + 1} ($\le 64\text{ MiB}$) via \texttt{Read::take}, rejects non-canonical overlong varints (\texttt{step > 0 \&\& b == 0}) and non-zero $g_{\mathrm{len}}$ whenever \texttt{carry\ub{}bits != CARRY\ub{}FUNDAMENTAL}, and calls \texttt{validate\ub{}md\ub{}svd\ub{}complexity} to enforce $T \le 512$, $1 \le r \le \min(T, 3 N_{\mathrm{atoms}})$, and $3 N_{\mathrm{atoms}} T r \le 134{,}217{,}728$ (which simultaneously bounds modified Gram-Schmidt cost $r^2 T \le 3 N_{\mathrm{atoms}} T r \le 134{,}217{,}728$). Furthermore, \texttt{MdTrajectory::validate()} is invoked at the entry of \texttt{encode\ub{}md}, \texttt{unwrap\ub{}worldlines\ub{}1d}, and every baseline encoder to defeat raw struct-literal bypasses containing out-of-range coordinates such as \texttt{i32::MAX}/\texttt{i32::MIN}.
+
+\begin{table}[!htbp]
+\centering
+\caption{The 60-byte \texttt{.sgmd} v1 header (\texttt{md\ub{}trajectory.rs}); all 60 bytes are counted in \texttt{bpc}.}
+\label{tab:sgmd_wire}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}l l l >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Offset} & \textbf{Type} & \textbf{Field} & \textbf{Validation \& Wire Semantics} \\
+\midrule
+\texttt{0..4} & \texttt{[u8; 4]} & \texttt{magic} & Exact ASCII \texttt{"SGMD"} (\texttt{MDVP} / \texttt{MDXT} in 52B baseline headers) \\
+\texttt{4..6} & \texttt{u8, u8} & \texttt{ver, flags} & Version \texttt{0x01}; bits \texttt{0..1} carry mode (\texttt{0}: Torus0, \texttt{1}: FundG, \texttt{2}: Raw), bit \texttt{2} SVD \\
+\texttt{6..8} & \texttt{u16} LE & \texttt{reserved} & Must be \texttt{0} (non-zero rejected with \texttt{InvalidFlags}) \\
+\texttt{8..16} & \texttt{[u32; 2]} & \texttt{n\ub{}atoms, frames} & $N_{\mathrm{atoms}} \in [1, 262144]$, $T \in [1, 4096]$, checked $3 N_{\mathrm{atoms}} T \le 16{,}777{,}216$ \\
+\texttt{16..28} & \texttt{[i32; 3]} & \texttt{grid\ub{}moduli} & Per-axis integer box periods $[M_x, M_y, M_z]$, each in $[2, 16{,}777{,}216]$ \\
+\texttt{28..40} & \texttt{[f32; 3]} & \texttt{box\ub{}lengths} & Finite orthorhombic box side lengths $[L_x, L_y, L_z]$ in $(0, 10^6]\text{ \AA}$ \\
+\texttt{40..44} & \texttt{[u16; 2]} & \texttt{p0, p1} & $(k_t, 0)$ for \texttt{WorldlineDct1D}; $(r_{\mathrm{spatial}}, k_t)$ for \texttt{CoupledSvdDct} \\
+\texttt{44..48} & \texttt{f32} LE & \texttt{quant\ub{}step} & Finite positive quantizer step $\Delta_{\mathrm{quant}} \in (0, 10^7]$ \\
+\texttt{48..56} & \texttt{[u32; 2]} & \texttt{z\ub{}len, g\ub{}len} & Compressed spectral \& carry byte lengths ($g_{\mathrm{len}} = 0$ required if mode $\neq 1$) \\
+\texttt{56..60} & \texttt{u32} LE & \texttt{crc32} & IEEE CRC32 over header bytes \texttt{0..56} concatenated with \texttt{z\ub{}slice} and \texttt{g\ub{}slice} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Unhandicapped Closed-Loop MD Baselines (\texttt{md\ub{}baselines.rs}).}
+To ensure an uncompromising comparison against production MD trajectory compression paradigms, we implement two full round-trip closed-loop baselines (each prepending a 52-byte header with dimensions, \texttt{grid\ub{}moduli}, \texttt{box\ub{}lengths\ub{}angstrom}, \texttt{q\ub{}step}, and CRC32, compressed via \texttt{zstd} at shared level~3 and decoded strictly from \texttt{\&[u8]}):
+\begin{itemize}
+  \item \textbf{TNG-Style Closed-Loop MIC Velocity Predictor (\texttt{MicVelocityDpcmZstd}, order $p \in \{1, 2\}$):} Inspired by TNG trajectory predictors~\cite{spangberg2011tng,lundborg2014tng}, order~$1$ predicts $\hat{y}^{\mathrm{pred}}_t = \hat{y}_{t-1}$, while order~$2$ extrapolates constant velocity across PBC walls via $\hat{y}^{\mathrm{pred}}_t = \bigl(\hat{y}_{t-1} + \mathrm{wrapDiff}(M_d, \hat{y}_{t-1} - \hat{y}_{t-2})\bigr) \bmod_{\mathrm{euclid}} M_d$. Crucially, the encoder quantizes the minimum-image innovation $e_t = \mathrm{wrapDiff}(M_d, y_t - \hat{y}^{\mathrm{pred}}_t)$ to $q_t = \mathrm{round}(e_t / q_{\mathrm{step}})$ (ZigZag-varint packed) and updates its internal state from the \emph{reconstructed} coordinate $\hat{y}_t = (\hat{y}^{\mathrm{pred}}_t + q_t q_{\mathrm{step}}) \bmod_{\mathrm{euclid}} M_d$, preventing open-loop drift, guaranteeing $100\%$ lossless reconstruction across arbitrary PBC jumps at $q_{\mathrm{step}} = 1$, and bounding single-axis MIC error deterministically by $|W_{M_d}(\hat{y}_t - y_t)| \le \lfloor q_{\mathrm{step}}/2 \rfloor$ ticks.
+  \item \textbf{GROMACS XTC-Style Intra-Frame Spatial Chain Delta (\texttt{XtcSpatialDeltaZstd}):} Inspired by XTC~\cite{abraham2015gromacs}, each frame $t$ is compressed independently by quantizing atom~$0$ and encoding closed-loop minimum-image spatial differences $\mathrm{wrapDiff}(M_d, y_{a,d,t} - \hat{y}_{a-1,d,t})$ along atom index $a \to a+1$ ($100\%$ lossless at $q_{\mathrm{step}} = 1$ and completely immune to inter-frame temporal aliasing).
+\end{itemize}
+
+\begin{table}[!htbp]
+\centering
+\caption{Track~2 destructive mutation testing: $6/6$ Lean~4 mutants and $6/6$ Rust mutants killed ($19/19$ Lean and $13/13$ Rust cumulative mutants killed across the repository).}
+\label{tab:md_mutants}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}l l >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Mutant ID} & \textbf{Layer / Class} & \textbf{Injected Fault \& Verified Kill Mechanism} \\
+\midrule
+\texttt{L\ub{}MD1}, \texttt{L\ub{}MD2} & Lean Nyquist \& Sign & Relaxing upper bound $< M - M/2 \to \le M - M/2$ in \texttt{wrapDiff\ub{}range\ub{}and\ub{}id}; flipping aliasing error $-M \to +M$ in \texttt{worldline\ub{}unwrap\ub{}half\ub{}box\ub{}aliasing}: both rejected by \texttt{lake env lean}. \\
+\texttt{L\ub{}MD3}, \texttt{L\ub{}MD4} & Lean Zero-Carry & Dropping half-box error bound in \texttt{torus\ub{}zero\ub{}carry\ub{}error\ub{}exact}; tightening triangle bound $|l_a|+|l_b| \to |l_a|$ in \texttt{mic\ub{}pairwise\ub{}zero\ub{}carry\ub{}error\ub{}bound}: both rejected. \\
+\texttt{L\ub{}MD5}, \texttt{L\ub{}MD6} & Lean Tightness \& Ring & Relaxing $3 \le H \to 2 \le H$ in \texttt{raw\ub{}wrapped\ub{}midpoint\ub{}phantom\ub{}clash} (fails at $H=2$); dropping $2 \cdot \mathrm{twoInv} = 1$ in \texttt{domain\ub{}collapse\ub{}traj3d\ub{}of\ub{}two\ub{}invertible}: both rejected. \\
+\addlinespace[2pt]
+\texttt{M\ub{}MD1}, \texttt{M\ub{}MD2} & Rust Oracle \& Euclid & Adding oracle parameter to \texttt{decode\ub{}md} (\texttt{error[E0061]}); replacing \texttt{.rem\ub{}euclid(m)} with truncating \texttt{\% m} in \texttt{CARRY\ub{}TORUS\ub{}ZERO} (killed by downward $<0$ PBC crossing test). \\
+\texttt{M\ub{}MD3}, \texttt{M\ub{}MD4} & Rust SVD \& Bomb DoS & Removing pre-decompression \texttt{validate\ub{}md\ub{}svd\ub{}complexity} guard (killed by forged $262144$-atom SVD header test); removing \texttt{Read::take} cap (killed by carry \texttt{zstd} bomb test). \\
+\texttt{M\ub{}MD5}, \texttt{M\ub{}MD6} & Rust CRC \& Validation & Bypassing CRC32 check (killed by 1-bit payload flip test); removing \texttt{traj.validate()} at \texttt{encode\ub{}md} entry (killed by unvalidated struct-literal \texttt{i32::MAX} injection test). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Single-Threaded \texorpdfstring{\texttt{--release}}{--release} Empirical Evaluation}
+\label{sec:md_eval}
+
+All experiments were executed single-threaded on Apple Silicon (\texttt{aarch64-apple-darwin}, \texttt{rustc 1.101.0 --release}, shared \texttt{zstd} level~3, median of three timed runs after warm-up) via \texttt{cargo run --release --bin evaluate\ub{}md}. Across every dataset, ground-truth unwrapped trajectories $U_{\mathrm{true}}$ are withheld strictly from all encoders and decoders, and used \emph{solely} post-decode to evaluate re-unwrapped end-to-end diffusion displacement error. We report six physical metrics alongside \texttt{Bytes}, \texttt{bpc}, and encode/decode latency:
+\begin{enumerate}
+  \item \textbf{3D MIC Positional \texttt{RMSD (\AA)}:} $\sqrt{\frac{1}{N_{\mathrm{atoms}} T}\sum_{a,t}\sum_{d=1}^3 \bigl(\Delta_d\,\mathrm{wrapDiff}(M_d, \hat{y}_{a,d,t} - y_{a,d,t})\bigr)^2}$.
+  \item \textbf{Single-Axis MIC $L_\infty$ \texttt{MaxE (\AA)}:} $\max_{a,d,t} \Delta_d |\mathrm{wrapDiff}(M_d, \hat{y}_{a,d,t} - y_{a,d,t})|$.
+  \item \textbf{Cross-Boundary Covalent \texttt{Bond (\AA)} RMSE:} RMSE of 3D MIC pair distances $\|\mathbf{r}^{\mathrm{MIC}}_{ij}(t)\|_2$ across all bonded/nearest-neighbor pairs $(i,j)$, including pairs straddling periodic walls.
+  \item \textbf{Re-Unwrapped Diffusion \texttt{Disp (\AA)} RMSE:} 3D RMSE of end-to-end worldline displacement $(\hat{u}^{\mathrm{re}}_{a,T-1} - \hat{u}^{\mathrm{re}}_{a,0}) - (u^{\mathrm{true}}_{a,T-1} - u^{\mathrm{true}}_{a,0})$ obtained by running \texttt{unwrap\ub{}worldlines\ub{}1d} on the decoded trajectory.
+  \item \textbf{Fundamental-Domain \texttt{Fund (dB)} PSNR \& \texttt{Flip\%}:} Standard array PSNR on raw $[0, M_d)$ integers ($\mathrm{PEAK} = \max_d M_d - 1$) and percentage of coordinates with $|\hat{y} - y| \ge M_d/2$.
+\end{enumerate}
+
+\begin{figure}[!htbp]
+\centering
+\begin{subfigure}[t]{0.48\linewidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.90\linewidth,
+  height=5.0cm,
+  xlabel={Bitrate (bpc, all 60B/52B headers included)},
+  ylabel={3D MIC Positional RMSD (\AA)},
+  xmin=0.5, xmax=3.4,
+  ymin=0.01, ymax=0.16,
+  grid=major,
+  grid style={gray!25},
+  tick label style={font=\scriptsize},
+  label style={font=\footnotesize},
+  title style={font=\scriptsize\bfseries, align=center},
+  title={Winning Collective PBC Regimes\\(\texttt{MD-1} Polymer Chains \& \texttt{MD-2} Phonon Crystal)},
+  legend style={font=\tiny, at={(0.98,0.96)}, anchor=north east, fill=white, fill opacity=0.9, draw=gray!50}
+]
+  \addplot[color=primary, very thick, mark=*, mark size=2pt] coordinates {
+    (0.7027, 0.0772)
+    (1.1650, 0.0855)
+    (2.2715, 0.0381)
+  };
+  \addlegendentry{SATG-MD (MD-1 Chains)}
+
+  \addplot[color=accent, very thick, mark=square*, mark size=1.8pt] coordinates {
+    (1.6800, 0.1403)
+    (1.9714, 0.0704)
+    (2.2907, 0.0406)
+  };
+  \addlegendentry{TNG-MicVelDPCM (MD-1)}
+
+  \addplot[color=tealacc, very thick, dashed, mark=triangle*, mark size=2pt] coordinates {
+    (0.7082, 0.0465)
+    (1.2833, 0.0539)
+  };
+  \addlegendentry{SATG-MD (MD-2 Phonon)}
+
+  \addplot[color=orange!85!black, very thick, dashed, mark=diamond*, mark size=2pt] coordinates {
+    (1.8534, 0.0550)
+    (2.2961, 0.0220)
+  };
+  \addlegendentry{TNG-MicVelDPCM (MD-2)}
+
+  \addplot[color=purple!80!black, only marks, mark=pentagon*, mark size=2.4pt] coordinates {
+    (3.1440, 0.0703)
+    (2.8930, 0.0550)
+  };
+  \addlegendentry{XTC-SpatialDelta (MD-1/2)}
+\end{axis}
+\end{tikzpicture}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.48\linewidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.90\linewidth,
+  height=5.0cm,
+  xlabel={Bitrate (bpc, all headers included)},
+  ylabel={3D MIC Positional RMSD (\AA)},
+  xmin=2.0, xmax=3.8,
+  ymin=0.05, ymax=0.29,
+  grid=major,
+  grid style={gray!25},
+  tick label style={font=\scriptsize},
+  label style={font=\footnotesize},
+  title style={font=\scriptsize\bfseries, align=center},
+  title={Negative Control \texttt{MD-3}: Brownian Markov Walk\\(Uncorrelated Solvent --- \texttt{TNG-MicDelta1} Wins)},
+  legend style={font=\tiny, at={(0.98,0.96)}, anchor=north east, fill=white, fill opacity=0.9, draw=gray!50}
+]
+  \addplot[color=accent, very thick, mark=square*, mark size=2pt] coordinates {
+    (2.7273, 0.1401)
+    (3.6029, 0.0704)
+  };
+  \addlegendentry{TNG-MicDelta1 (ord=1) [WIN]}
+
+  \addplot[color=primary, very thick, mark=*, mark size=2pt] coordinates {
+    (2.2244, 0.2572)
+    (3.4248, 0.1738)
+  };
+  \addlegendentry{SATG-MD (SVD / DCT -- LOSES)}
+\end{axis}
+\end{tikzpicture}
+\end{subfigure}
+\caption{Rate-distortion curves (lower-left is better). \emph{Left:} On collective macromolecular chains (\texttt{MD-1}) and phonon crystals (\texttt{MD-2}), \texttt{SATG-MD CoupledSVD} cuts bitrate by $2.62\times\text{--}2.81\times$ vs.\ \texttt{TNG-MicVelDPCM} ($4.09\times\text{--}4.47\times$ vs.\ \texttt{XTC}) at $\sim 0.05\text{--}0.08\text{ \AA}$ MIC RMSD (while \texttt{RawTemporalDCT-MD} explodes off-chart to $3.59\text{--}5.13\text{ \AA}$). \emph{Right:} On uncorrelated 1st-order Markov Brownian solvent (\texttt{MD-3}), causal \texttt{TNG-MicDelta1} strictly dominates \texttt{SATG-MD}.}
+\label{fig:md_rd}
+\end{figure}
+
+\subsection{Winning Collective PBC Regimes (\texorpdfstring{\texttt{MD-1}}{MD-1} and \texorpdfstring{\texttt{MD-2}}{MD-2}) and \texorpdfstring{$L_\infty$}{L-infinity} Trade-Offs}
+
+\paragraph{Solvated Macromolecular Chains in a Non-Dyadic Box (\texttt{MD-1}, Table~\ref{tab:md1}).}
+\texttt{MD-1} simulates four helical chains ($4 \times 128 = 512$ atoms, $508$ covalent bonds, $T = 128$ frames, $196{,}608$ scalar coordinates) in an orthorhombic non-dyadic box $M = [4800, 4800, 5200]$ ($48 \times 48 \times 52\text{ \AA}^3$, $0.01\text{ \AA}$ ticks) undergoing three coupled normal-mode breathing modes, local Ornstein--Uhlenbeck thermal bond fluctuations, and drift across all periodic walls. Confirming Theorem~\ref{thm:phantom}, non-unwrapped \texttt{RawTemporalDCT-MD} suffers catastrophic mid-box phantom clashes ($\mathrm{MaxE} = 25.0700\text{ \AA} \approx L_z/2$, covalent bond rupture $\mathrm{Bond} = 5.2809\text{ \AA}$, $\mathrm{RMSD} = 5.1324\text{ \AA}$). By contrast, \texttt{SATG-MD CoupledSVD (Torus 0-Carry)} compresses the trajectory to \textbf{0.7027~bpc} ($17{,}269\text{ B}$) at $0.0772\text{ \AA}$ MIC RMSD and $0.0408\text{ \AA}$ bond RMSE---a \textbf{2.81$\times$ smaller bitstream} than \texttt{TNG-MicVelDPCM (q=14)} ($1.9714\text{ bpc}$, $0.0704\text{ \AA}$ RMSD, $0.0574\text{ \AA}$ bond RMSE) and \textbf{4.47$\times$ smaller} than \texttt{XTC-SpatialDelta (q=14)} ($3.1440\text{ bpc}$), with $1.22\text{ ms}$ decoding.
+
+\begin{table}[!htbp]
+\centering
+\caption{Dataset \texttt{MD-1}: Solvated helical macromolecular chains crossing a non-dyadic PBC box ($512 \times 3 \times 128 = 196{,}608$ coords, $M=[4800,4800,5200]$, $48\times 48\times 52\text{ \AA}^3$, $0.01\text{ \AA}$ ticks).}
+\label{tab:md1}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X r r r r r r r r r@{}}
+\toprule
+\textbf{Codec / Operating Point} & \textbf{Bytes} & \textbf{bpc} & \textbf{RMSD(\AA)} & \textbf{MaxE(\AA)} & \textbf{Bond(\AA)} & \textbf{Disp(\AA)} & \textbf{Fund(dB)} & \textbf{Flip\%} & \textbf{Enc/Dec(ms)} \\
+\midrule
+\texttt{SATG-MD CoupledSVD (Torus 0-Carry)} & 17,269 & \textbf{0.7027} & 0.0772 & 0.3800 & 0.0408 & 0.582 & 33.41 & 0.050 & 37.02 / 1.22 \\
+\texttt{SATG-MD CoupledSVD (FundCarry G)} & 17,559 & \textbf{0.7145} & 0.0772 & 0.3800 & 0.0407 & 0.582 & \textbf{61.34} & \textbf{0.000} & 37.88 / 1.52 \\
+\texttt{SATG-MD WorldlineDCT (Torus 0-G)} & 28,630 & 1.1650 & 0.0855 & 0.4000 & 0.0355 & 0.743 & 32.68 & 0.060 & 3.97 / 1.95 \\
+\texttt{SATG-MD WorldlineDCT (Hi-Fi q=6)} & 55,824 & 2.2715 & 0.0381 & 0.1500 & 0.0206 & 0.250 & 67.46 & 0.000 & 4.61 / 2.36 \\
+\texttt{RawTemporalDCT-MD (No Unwrap!)} & 65,456 & 2.6634 & 5.1324 & 25.0700 & 5.2809 & 95.590 & 24.87 & 0.004 & 3.84 / 2.04 \\
+\texttt{TNG-MicVelDPCM (ord=2, q=28)} & 41,288 & 1.6800 & 0.1403 & 0.1400 & 0.1157 & 0.207 & 28.88 & 0.146 & 5.00 / 2.37 \\
+\texttt{TNG-MicVelDPCM (ord=2, q=14)} & 48,449 & 1.9714 & 0.0704 & \textbf{0.0700} & 0.0574 & \textbf{0.100} & 31.04 & 0.090 & 5.05 / 2.37 \\
+\texttt{TNG-MicVelDPCM (ord=2, q=8)} & 56,297 & 2.2907 & 0.0406 & \textbf{0.0400} & 0.0330 & \textbf{0.057} & 31.86 & 0.073 & 5.12 / 2.39 \\
+\texttt{XTC-SpatialDelta (q=14)} & 77,268 & 3.1440 & 0.0703 & 0.0700 & 0.0568 & 0.099 & 30.98 & 0.090 & \textbf{1.80 / 0.45} \\
+\texttt{TNG-MicVelDPCM (q=1 Lossless)} & 106,290 & 4.3250 & 0.0000 & 0.0000 & 0.0000 & 0.000 & $\infty$ & 0.000 & 3.98 / 2.39 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Anharmonic Phonon Crystal in a 16-Bit Fractional Box (\texttt{MD-2}, Table~\ref{tab:md2}).}
+On an $8 \times 8 \times 8 = 512$-atom 3D crystal lattice ($1{,}536$ periodic nearest-neighbor bonds, $T = 128$, $M = [65536]^3$, $36^3\text{ \AA}^3$, $0.000549\text{ \AA}$ ticks) propagating three dispersive phonon branches with slab drift, \texttt{SATG-MD CoupledSVD (Torus 0-Carry)} reaches \textbf{0.7082~bpc} ($17{,}405\text{ B}$) at $0.0465\text{ \AA}$ MIC RMSD and $0.0202\text{ \AA}$ bond RMSE, outperforming \texttt{TNG-MicVelDPCM (q=200)} ($1.8534\text{ bpc}$, $0.0550\text{ \AA}$ RMSD, $0.0450\text{ \AA}$ bond RMSE) by \textbf{2.62$\times$ in bitrate} and \textbf{2.23$\times$ in bond RMSE} ($4.09\times$ smaller than \texttt{XTC-SpatialDelta q=200}).
+
+\begin{table}[!htbp]
+\centering
+\caption{Dataset \texttt{MD-2}: 3D anharmonic phonon crystal lattice crossing a 16-bit fractional dyadic PBC box ($512 \times 3 \times 128 = 196{,}608$ coords, $M=[65536]^3$, $36\times 36\times 36\text{ \AA}^3$, $0.00055\text{ \AA}$ ticks).}
+\label{tab:md2}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X r r r r r r r r r@{}}
+\toprule
+\textbf{Codec / Operating Point} & \textbf{Bytes} & \textbf{bpc} & \textbf{RMSD(\AA)} & \textbf{MaxE(\AA)} & \textbf{Bond(\AA)} & \textbf{Disp(\AA)} & \textbf{Fund(dB)} & \textbf{Flip\%} & \textbf{Enc/Dec(ms)} \\
+\midrule
+\texttt{SATG-MD CoupledSVD (Torus 0-Carry)} & 17,405 & \textbf{0.7082} & 0.0465 & 0.2318 & 0.0202 & 0.416 & 33.08 & 0.049 & 38.67 / 1.07 \\
+\texttt{SATG-MD CoupledSVD (FundCarry G)} & 17,665 & \textbf{0.7188} & 0.0464 & 0.2318 & 0.0202 & 0.414 & \textbf{62.56} & \textbf{0.000} & 38.97 / 1.37 \\
+\texttt{SATG-MD WorldlineDCT (Torus 0-G)} & 31,539 & 1.2833 & 0.0539 & 0.2664 & 0.0182 & 0.516 & 32.57 & 0.055 & 3.98 / 1.97 \\
+\texttt{RawTemporalDCT-MD (No Unwrap!)} & 64,863 & 2.6393 & 3.5874 & 17.3831 & 2.2881 & 64.994 & 24.71 & 0.039 & 3.91 / 2.03 \\
+\texttt{TNG-MicVelDPCM (ord=2, q=200)} & 45,548 & 1.8534 & 0.0550 & \textbf{0.0549} & 0.0450 & \textbf{0.079} & 31.12 & 0.077 & 5.04 / 2.39 \\
+\texttt{TNG-MicVelDPCM (ord=2, q=80)} & 56,428 & 2.2961 & \textbf{0.0220} & \textbf{0.0220} & \textbf{0.0179} & \textbf{0.030} & 34.49 & 0.036 & 5.15 / 2.39 \\
+\texttt{XTC-SpatialDelta (q=200)} & 71,099 & 2.8930 & 0.0550 & 0.0549 & 0.0450 & 0.078 & 31.80 & 0.066 & \textbf{1.73 / 0.43} \\
+\texttt{TNG-MicVelDPCM (q=1 Lossless)} & 189,209 & 7.6989 & 0.0000 & 0.0000 & 0.0000 & 0.000 & $\infty$ & 0.000 & 3.52 / 2.40 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\takeaway{Empirical Verification of Both the Carry Dichotomy and Closed-Loop DPCM Advantage}{%
+\textbf{(1) Quotient-Torus vs.\ Fundamental-Domain Dichotomy:} Across \texttt{MD-1} and \texttt{MD-2}, \texttt{TorusZeroCarry} ($0$ carry bytes) and \texttt{FundamentalDomainCarry} achieve \emph{identical} MIC \texttt{RMSD(\AA)} ($0.0772$ vs.\ $0.0772\text{ \AA}$; $0.0465$ vs.\ $0.0464\text{ \AA}$) and \texttt{Bond(\AA)} ($0.0408$ vs.\ $0.0407\text{ \AA}$; $0.0202$ vs.\ $0.0202\text{ \AA}$), confirming \texttt{torus\ub{}zero\ub{}carry\ub{}error\ub{}exact} and \texttt{mic\ub{}pairwise\ub{}zero\ub{}carry\ub{}error\ub{}bound}. Adding the sparse carry stream $G$ costs only $+290\text{ B}$ ($+0.0118\text{ bpc}$) on \texttt{MD-1} and $+260\text{ B}$ ($+0.0106\text{ bpc}$) on \texttt{MD-2}, eliminating $0.049\%\text{--}0.050\%$ boundary flips to $0.000\%$ and boosting $[0, L_d)$ \texttt{Fund(dB)} by \textbf{+27.93~dB} and \textbf{+29.48~dB} (exceeding \texttt{TNG-MicVelDPCM}'s fundamental-domain PSNR by $+30.30\text{--}31.44\text{ dB}$, because closed-loop DPCM quantizes directly on $\mathbb{Z}/M_d\mathbb{Z}$ and flips $0.077\%\text{--}0.090\%$ of wall-grazing samples).\\
+\textbf{(2) Honest Closed-Loop DPCM Superiority on $L_\infty$ \texttt{MaxE}, \texttt{Disp}, and Encode Speed:} Uniform scalar quantization of MIC innovations with step $q_{\mathrm{step}}$ obeys exact 3D uniform-noise physics ($\mathrm{MaxE}_{1\mathrm{D}} \approx \frac{1}{2} q_{\mathrm{step}} \Delta_d$, $\mathrm{RMSD}_{3\mathrm{D}} \approx \sqrt{3 \cdot \frac{1}{12}} q_{\mathrm{step}} \Delta_d = \frac{1}{2} q_{\mathrm{step}} \Delta_d$, $\mathrm{Bond} \approx \sqrt{2/3}\,\mathrm{RMSD}_{3\mathrm{D}}$). Consequently, at matched 3D RMSD on \texttt{MD-1} and \texttt{MD-2}, \texttt{TNG-MicVelDPCM} achieves \textbf{4.22$\times$--5.43$\times$ tighter single-axis $L_\infty$ \texttt{MaxE}} ($0.0700$ vs.\ $0.3800\text{ \AA}$; $0.0549$ vs.\ $0.2318\text{ \AA}$), \textbf{5.27$\times$--5.82$\times$ lower endpoint displacement RMSE \texttt{Disp}} (because spectral truncation experiences Gibbs endpoint roll-off at $t \in \{0, T-1\}$), and \textbf{7.3$\times$--7.7$\times$ faster encoding} than \texttt{CoupledSvdDct} ($5.04\text{--}5.05\text{ ms}$ vs.\ $37.02\text{--}38.97\text{ ms}$).}
+
+\subsection{Negative Controls (\texorpdfstring{\texttt{MD-3}}{MD-3}, \texorpdfstring{\texttt{MD-4}}{MD-4}, \texorpdfstring{\texttt{MD-5}}{MD-5}): Where \texorpdfstring{\texttt{TNG}}{TNG} and \texorpdfstring{\texttt{XTC}}{XTC} Strictly Win}
+
+Table~\ref{tab:md_neg} reports three negative controls exposing the exact physical boundaries of \texttt{SATG-MD}:
+\begin{enumerate}
+  \item \textbf{Uncorrelated Brownian Liquid Solvent (\texttt{MD-3}, 1st-Order Markov Walk):} For $512$ independent solvent particles executing a pure 1st-order Gaussian random walk ($\sigma_{\mathrm{step}} = 0.24\text{ \AA}$, $M = [4800]^3$, zero inter-atom coupling), rate-distortion theory dictates that 1st-order differential innovation coding is optimal. Indeed, \texttt{TNG-MicDelta1 (ord=1)} achieves distortion-rate product $\mathrm{RMSD}^2 \cdot 2^{2\,\mathrm{bpc}} = 0.7317\text{--}0.8607\text{ \AA}^2$ vs.\ $1.4447\text{--}3.4837\text{ \AA}^2$ for \texttt{SATG-MD}, winning on accuracy, $L_\infty$ \texttt{MaxE}, and speed.
+  \item \textbf{Coarse-Stride Nyquist-Aliased Fast Dimers (\texttt{MD-4}, $|\Delta u| \ge L_d/2$):} When trajectories are saved at coarse time strides so per-frame displacements ($22.5 \pm 1.8\text{ \AA}$ in a $40\text{ \AA}$ box, $M=[4000]^3$, $T=64$) exceed the half-box Nyquist threshold $L_d/2 = 20\text{ \AA}$, \texttt{worldline\ub{}unwrap\ub{}half\ub{}box\ub{}aliasing} triggers repeated $\pm 40\text{ \AA}$ sheet jumps whose DCT truncation corrupts wrapped coordinates (\texttt{SATG-MD}: $\mathrm{RMSD} = 8.8157\text{ \AA}$, $\mathrm{Bond} = 2.1889\text{ \AA}$, $\mathrm{Flip\%} = 8.335\%$). Conversely, both \texttt{TNG-MicVelDPCM (q=8)} ($7.6456\text{ bpc}$, smallest lossy size) and intra-frame \texttt{XTC-SpatialDelta (q=8)} ($7.6514\text{ bpc}$, fastest at $1.13/0.28\text{ ms}$) maintain $0.0406\text{ \AA}$ MIC RMSD and $0.0324\text{--}0.0336\text{ \AA}$ bond RMSE. Crucially, even \textbf{100\% lossless \texttt{XTC-SpatialDelta (q=1)}} ($0.0000\text{ \AA}$ wrapped RMSD, $\infty\text{ dB}$) exhibits $\mathrm{Disp} = 4003.694\text{ \AA}$, confirming that once frames are saved beyond the half-box Nyquist stride without simulator sheet counters, true unwrapped diffusion displacement is information-theoretically unrecoverable from wrapped dumps alone.
+  \item \textbf{Open-Boundary Non-Periodic Cluster (\texttt{MD-5}, $K \equiv 0$):} When a macromolecular cluster stays strictly inside $[5.0\text{ \AA}, 43.0\text{ \AA}]$ of a $48.0\text{ \AA}$ box with zero PBC crossings, \texttt{SATG-MD} matches \texttt{RawTemporalDCT-MD} to the exact byte ($20{,}986\text{ B}$, $0.8539\text{ bpc}$, $0.0373\text{ \AA}$ RMSD, $66.96\text{ dB}$), yielding $0.0000\text{ \AA}$ gain while paying $1.20\times$ unwrapping CPU overhead ($4.25\text{ ms}$ vs.\ $3.53\text{ ms}$).
+\end{enumerate}
+
+\begin{table}[!htbp]
+\centering
+\caption{Negative Controls \texttt{MD-3}, \texttt{MD-4}, and \texttt{MD-5}: regimes where \texttt{SATG-MD} loses or yields zero gain.}
+\label{tab:md_neg}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X r r r r r r r r r@{}}
+\toprule
+\textbf{Dataset \& Codec Operating Point} & \textbf{Bytes} & \textbf{bpc} & \textbf{RMSD(\AA)} & \textbf{MaxE(\AA)} & \textbf{Bond(\AA)} & \textbf{Disp(\AA)} & \textbf{Fund(dB)} & \textbf{Flip\%} & \textbf{Enc/Dec(ms)} \\
+\midrule
+MD-3: \texttt{SATG-MD CoupledSVD (r=32,kt=64)} & 54,668 & 2.2244 & 0.2572 & 0.6900 & 0.0000 & 0.267 & 26.37 & 0.231 & 36.91 / 2.91 \\
+MD-3: \texttt{SATG-MD WorldlineDCT (kt=64)} & 84,167 & 3.4248 & 0.1738 & 0.4600 & 0.0000 & 0.181 & 27.85 & 0.164 & 4.53 / 2.18 \\
+MD-3: \texttt{TNG-MicDelta1 (ord=1, q=28)} [WIN] & 67,027 & 2.7273 & \textbf{0.1401} & \textbf{0.1400} & 0.0000 & 0.198 & \textbf{28.48} & 0.142 & \textbf{3.70 / 0.87} \\
+MD-3: \texttt{TNG-MicDelta1 (ord=1, q=14)} [WIN] & 88,545 & 3.6029 & \textbf{0.0704} & \textbf{0.0700} & 0.0000 & \textbf{0.099} & \textbf{29.78} & 0.105 & \textbf{3.91 / 0.90} \\
+MD-3: \texttt{TNG-MicDelta1 (q=1 Lossless)} [WIN] & 168,112 & 6.8405 & 0.0000 & 0.0000 & 0.0000 & 0.000 & $\infty$ & 0.000 & 1.89 / 0.86 \\
+\midrule
+MD-4: \texttt{SATG-MD WorldlineDCT (Aliased!)} & 61,421 & 4.9985 & 8.8157 & 19.5600 & 2.1889 & 3582.015 & 11.73 & 8.335 & 2.35 / 1.09 \\
+MD-4: \texttt{TNG-MicVelDPCM (ord=2, q=8)} [WIN] & \textbf{93,949} & \textbf{7.6456} & \textbf{0.0406} & \textbf{0.0400} & \textbf{0.0324} & 4001.989 & \textbf{30.06} & 0.099 & 2.41 / 1.14 \\
+MD-4: \texttt{XTC-SpatialDelta (q=8)} [WIN] & 94,021 & 7.6514 & \textbf{0.0406} & \textbf{0.0400} & 0.0336 & 4003.919 & 29.93 & 0.102 & \textbf{1.13 / 0.28} \\
+MD-4: \texttt{XTC-SpatialDelta (q=1 Lossless)} & 137,569 & 11.1954 & 0.0000 & 0.0000 & 0.0000 & 4003.694 & $\infty$ & 0.000 & 0.46 / 0.25 \\
+\midrule
+MD-5 ($K=0$): \texttt{SATG-MD WorldlineDCT} & 20,986 & 0.8539 & 0.0373 & 0.1500 & 0.0266 & 0.192 & 66.96 & 0.000 & 4.25 / 2.23 \\
+MD-5 ($K=0$): \texttt{RawTemporalDCT (No Unwrap)} & 20,986 & 0.8539 & 0.0373 & 0.1500 & 0.0266 & 0.192 & 66.96 & 0.000 & \textbf{3.53 / 1.96} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Conclusion and Practitioner Selection Matrix}
+
+Formalizing PBC-MD worldlines in Lean~4 reveals a clean geometric duality with Eulerian phase imaging: because molecular interactions live on the periodic quotient torus $\prod_d (\mathbb{R}/L_d\mathbb{Z})$, causal worldline unwrapping paired with \texttt{CoupledSvdDct} and \texttt{TorusZeroCarry} achieves $2.62\times\text{--}2.81\times$ lower bitrates than closed-loop TNG velocity DPCM ($4.09\times\text{--}4.47\times$ vs.\ XTC) on collective macromolecular and crystalline phonon trajectories with \emph{zero carry bits}, while \texttt{FundamentalDomainCarry} restores exact $[0, L_d)$ box-array residency for an extra $0.0106\text{--}0.0118\text{ bpc}$. Conversely, when strict per-coordinate $L_\infty$ error guarantees ($\le \frac{1}{2}q_{\mathrm{step}}\Delta_d$), exact lossless archival ($q_{\mathrm{step}}=1$), or uncorrelated Brownian solvent storage is required, closed-loop \texttt{TNG-MicVelDPCM} is strictly preferable; and when coarse frame-saving strides violate the half-box Nyquist limit $|\Delta u_d| < L_d/2$, closed-loop \texttt{TNG-MicVelDPCM} or ultra-fast intra-frame \texttt{XTC-SpatialDelta} must be used instead of temporal worldline unwrapping.
+
+\begin{thebibliography}{12}
+\small\raggedright
+\bibitem{openai2026euclidean}
+OpenAI.
+\newblock \emph{Euclidean Geometry in the Asymptotic Spectrum of Tensors}.
+\newblock Preprint, November 24, 2026.
+\newblock \url{https://github.com/openai/math/blob/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/README.md}
+
+\bibitem{openai2026atg}
+OpenAI.
+\newblock \emph{Arithmetic Tensor Geometry}.
+\newblock Preprint, December 11, 2026.
+\newblock \url{https://github.com/openai/math/blob/main/preprints/Arithmetic-tensor-geometry-December-11-2026/README.md}
+
+\bibitem{eto2026integers}
+T.~Eto.
+\newblock \emph{The Integers We Thought We Knew: Arithmetic Tensor Geometry through the Proofs of Alp\"{o}ge and OpenAI}.
+\newblock Hexagon Math Preprint \texttt{2612.04265v2}, December 2026.
+\newblock \url{https://hexagonmath.org/pdf/2612.04265v2}
+
+\bibitem{feng2026atg}
+P.~Feng.
+\newblock \emph{Arithmetic Tensor Geometry and the Cost of Sharing Information}.
+\newblock Preprint \texttt{arXiv:2612.21913v1}, December 14, 2026.
+\newblock \url{https://arxiv.org/html/2612.21913}
+
+\bibitem{bryant2026atg}
+D.~Bryant and P.~Tupper.
+\newblock \emph{Euclidean Tensor Geometry and Diversity Theory}.
+\newblock Preprint \texttt{arXiv:2612.34058v1}, December 21, 2026.
+\newblock \url{https://arxiv.org/html/2612.34058v1}
+
+\bibitem{onishi2026track1}
+I.~Onishi.
+\newblock \emph{Spectral Arithmetic Tensor Geometry for 3D Space-Time Modular Phase Streams: Mechanized Dual-Metric Boundaries in Lean~4 and Zero-Bit Quotient-Carry Compression}.
+\newblock Companion Manuscript (\texttt{paper/satg\ub{}track1\ub{}paper.tex}), December 25, 2026.
+
+\bibitem{berendsen1995gromacs}
+H.~J.~C. Berendsen, D.~van~der~Spoel, and R.~van~Drunen.
+\newblock GROMACS: A message-passing parallel molecular dynamics implementation.
+\newblock \emph{Computer Physics Communications}, 91(1--3):43--56, 1995.
+
+\bibitem{abraham2015gromacs}
+M.~J. Abraham, T.~Murtola, R.~Schulz, S.~P\'{a}ll, J.~C. Smith, B.~Hess, and E.~Lindahl.
+\newblock GROMACS: High performance molecular simulations through multi-level parallelism from laptops to supercomputers.
+\newblock \emph{SoftwareX}, 1--2:19--25, 2015.
+
+\bibitem{spangberg2011tng}
+D.~Sp{\aa}ngberg, D.~S.~D. Larsson, and D.~van~der~Spoel.
+\newblock Trajectory NG: portable, compressed, general molecular dynamics trajectories.
+\newblock \emph{Journal of Molecular Modeling}, 17(10):2669--2685, 2011.
+
+\bibitem{lundborg2014tng}
+M.~Lundborg, R.~Apostolov, D.~Sp{\aa}ngberg, A.~G\"{a}rden\"{a}s, D.~van~der~Spoel, and E.~Lindahl.
+\newblock An efficient and extensible format, library, and API for binary trajectory data from molecular simulations.
+\newblock \emph{Journal of Computational Chemistry}, 35(3):260--269, 2014.
+\newblock \url{https://pubmed.ncbi.nlm.nih.gov/24258850/}
+\end{thebibliography}
+
+\end{document}

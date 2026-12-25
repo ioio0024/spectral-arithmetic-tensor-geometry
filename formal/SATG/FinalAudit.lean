@@ -1,6 +1,6 @@
 /-
 Copyright (c) 2026 Spectral Arithmetic Tensor Geometry Project. All rights reserved.
- Kernel-level axiom audit for every main theorem in `SATG`.
+ Kernel-level axiom audit for every main theorem in `SATG` (Unified Core + Track 1 + Track 2).
  Verifies that zero `sorryAx`, zero custom `axiom`, and zero `Lean.trustCompiler` are used.
 -/
 
@@ -8,6 +8,7 @@ import SATG.Basic
 import SATG.QuotientCarry
 import SATG.BitReversalDFT
 import SATG.ModularRank
+import SATG.PeriodicMD
 
 #print axioms SATG.int_two_not_invertible
 #print axioms SATG.domain_collapse_of_two_invertible
@@ -45,3 +46,11 @@ import SATG.ModularRank
 #print axioms SATG.sparse_voxel_addressing_lower_bound
 #print axioms SATG.ternary_symbol_coding_lower_bound
 #print axioms SATG.nonzero_sign_coding_lower_bound
+#print axioms SATG.wrapDiff_periodic
+#print axioms SATG.wrapDiff_range_and_id
+#print axioms SATG.worldline_unwrap_exact_up_to_initial_sheet
+#print axioms SATG.worldline_unwrap_half_box_aliasing
+#print axioms SATG.torus_zero_carry_error_exact
+#print axioms SATG.mic_pairwise_zero_carry_error_bound
+#print axioms SATG.raw_wrapped_midpoint_phantom_clash
+#print axioms SATG.domain_collapse_traj3d_of_two_invertible

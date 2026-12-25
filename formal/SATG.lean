@@ -7,4 +7,5 @@ import SATG.Basic
 import SATG.QuotientCarry
 import SATG.BitReversalDFT
 import SATG.ModularRank
+import SATG.PeriodicMD
 import SATG.FinalAudit

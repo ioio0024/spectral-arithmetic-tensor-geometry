@@ -14,6 +14,8 @@
 pub mod baselines;
 pub mod bitstream;
 pub mod decompose;
+pub mod md_baselines;
+pub mod md_trajectory;
 pub mod spectral;
 
 use std::fmt;
