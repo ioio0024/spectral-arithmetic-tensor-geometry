@@ -32,7 +32,7 @@
   citecolor=primary,
   urlcolor=primary,
   pdftitle={Spectral Arithmetic Tensor Geometry for Periodic-Boundary Molecular Dynamics Trajectories},
-  pdfauthor={Isamu Onishi}
+  pdfauthor={Isamu K. Onishi}
 }
 
 \setlength{\parskip}{4.5pt plus 1.5pt minus 1pt}
@@ -42,7 +42,7 @@
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\footnotesize\color{muted}Spectral Arithmetic Tensor Geometry (Track 2: PBC-MD)}
-\fancyhead[R]{\footnotesize\color{muted}Lean 4 Quotient-Torus Proofs \& Rust Worldline Codec}
+\fancyhead[R]{\footnotesize\color{muted}I.\ K.\ Onishi (2026)}
 \fancyfoot[C]{\small\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
 
@@ -67,8 +67,12 @@
 
 \title{\vspace{-10mm}\textbf{\LARGE Spectral Arithmetic Tensor Geometry for Periodic-Boundary Molecular Dynamics Trajectories:}\\[4pt]
 \large Mechanized Quotient-Torus Zero-Carry Dichotomy in Lean 4 and Spatiotemporal Worldline Compression}
-\author{\textbf{Isamu Onishi}\\
-\small Independent Researcher, Japan}
+\author{%
+  \textbf{Isamu K. Onishi}\\[2pt]
+  \small Independent Researcher, Japan\\
+  \small ORCID: \texttt{0009-0009-8467-1373}\\[3pt]
+  {\footnotesize Code, Lean 4 Proofs \& Benchmark Suite: \href{https://github.com/ioio0024/spectral-arithmetic-tensor-geometry}{\texttt{github.com/ioio0024/spectral-arithmetic-tensor-geometry}}}
+}
 \date{\small December 25, 2026}
 
 \begin{document}
@@ -79,6 +83,8 @@
 \noindent
 Molecular dynamics (MD) simulations under periodic boundary conditions (PBC) generate massive $N_{\mathrm{atoms}} \times 3 \times T$ particle trajectories wrapped modulo orthorhombic simulation boxes $[0, L_x) \times [0, L_y) \times [0, L_z)$. When atoms drift or oscillate across periodic walls, raw fundamental-domain coordinates exhibit discontinuous $\pm L_d$ jumps that defeat global temporal transforms and low-rank decompositions, whereas existing trajectory compressors such as TNG and GROMACS XTC rely on local temporal differential pulse-code modulation (DPCM) or intra-frame spatial deltas without exploiting long-horizon collective normal modes or phonon coherence. Extending the dual-metric algebraic core of \emph{Spectral Arithmetic Tensor Geometry} (SATG) from Eulerian dyadic phase grids ($T \times H \times W$, modulus $2^q$) to Lagrangian particle worldlines under \emph{arbitrary integer box moduli} $M_d \ge 2$ (covering both non-dyadic fixed-precision \texttt{.xtc} grids and $16$-bit fractional grids), we contribute: (i) eight new kernel-verified theorems in Lean~4 (\texttt{v4.37.1}, \texttt{formal/SATG/PeriodicMD.lean}, expanding the audited SATG formal core to 44 theorems with \texttt{0 sorry} and zero custom axioms); and (ii) a memory-safe (\texttt{\#![forbid(unsafe\ub{}code)]}), oracle-free native Rust PBC-MD codec (\texttt{.sgmd} v1) evaluated in single-threaded \texttt{--release} mode against closed-loop Minimum-Image Temporal Velocity DPCM (TNG-style) and intra-frame spatial-chain delta coding (XTC-style). Algebraically, we prove a sharp \emph{Quotient-Torus vs.\ Fundamental-Domain Carry Dichotomy}: unlike single-channel optical phase sensors where sparse boundary carries $\delta_k \in \{-1,0,+1\}$ are mandatory, carry-free modulo projection $\hat{u} \bmod_{\mathrm{euclid}} M_d$ (\texttt{TorusZeroCarry}) preserves single-atom Minimum-Image Convention (MIC) errors ($-l$) and cross-boundary pairwise covalent bond vectors ($-(l_a - l_b)$) with \emph{zero carry bits} whenever $|l| < M_d/2$, while adding sparse Euclidean quotient carries (\texttt{FundamentalDomainCarry}) eliminates $[0, L_d)$ box-boundary flips at only $+0.0106\text{--}0.0118\text{ bpc}$ ($+27.93\text{--}29.48\text{ dB}$ fundamental-domain PSNR). Empirically, on solvated helical macromolecular chains ($M=[4800,4800,5200]$) and anharmonic phonon crystals ($M=[65536]^3$), coupled spatiotemporal SVD-DCT reduces bitrate by $2.62\times\text{--}2.81\times$ relative to TNG-style MIC velocity DPCM ($4.09\times\text{--}4.47\times$ vs.\ XTC) at comparable $\sim 0.05\text{--}0.08\text{ \AA}$ MIC RMSD. Conversely, we report honestly that closed-loop TNG velocity DPCM guarantees $4.22\times\text{--}5.43\times$ tighter single-axis $L_\infty$ maximum error, $5.27\times\text{--}5.82\times$ lower end-to-end diffusion displacement error, and $\sim 7.5\times$ faster encoding, and strictly outperforms SATG-MD on uncorrelated Brownian Markov liquids, Nyquist-aliased coarse-stride dumps ($|\Delta u| \ge L_d/2$), and non-periodic open clusters.
 \end{abstract}
+
+{\footnotesize\noindent\textbf{Subjects:} Computational Physics (\texttt{physics.comp-ph}); Chemical Physics (\texttt{physics.chem-ph}); Information Theory (\texttt{cs.IT}); Logic in Computer Science (\texttt{cs.LO}). \textbf{License:} Creative Commons Attribution 4.0 International (CC BY 4.0); accompanying Lean~4 formalization and Rust software under the MIT License.}
 
 \section{Introduction: From Eulerian Phase Grids to Lagrangian Periodic Boxes}
 
@@ -499,7 +505,15 @@ MD-5 ($K=0$): \texttt{RawTemporalDCT (No Unwrap)} & 20,986 & 0.8539 & 0.0373 & 0
 
 \section{Conclusion and Practitioner Selection Matrix}
 
-Formalizing PBC-MD worldlines in Lean~4 reveals a clean geometric duality with Eulerian phase imaging: because molecular interactions live on the periodic quotient torus $\prod_d (\mathbb{R}/L_d\mathbb{Z})$, causal worldline unwrapping paired with \texttt{CoupledSvdDct} and \texttt{TorusZeroCarry} achieves $2.62\times\text{--}2.81\times$ lower bitrates than closed-loop TNG velocity DPCM ($4.09\times\text{--}4.47\times$ vs.\ XTC) on collective macromolecular and crystalline phonon trajectories with \emph{zero carry bits}, while \texttt{FundamentalDomainCarry} restores exact $[0, L_d)$ box-array residency for an extra $0.0106\text{--}0.0118\text{ bpc}$. Conversely, when strict per-coordinate $L_\infty$ error guarantees ($\le \frac{1}{2}q_{\mathrm{step}}\Delta_d$), exact lossless archival ($q_{\mathrm{step}}=1$), or uncorrelated Brownian solvent storage is required, closed-loop \texttt{TNG-MicVelDPCM} is strictly preferable; and when coarse frame-saving strides violate the half-box Nyquist limit $|\Delta u_d| < L_d/2$, closed-loop \texttt{TNG-MicVelDPCM} or ultra-fast intra-frame \texttt{XTC-SpatialDelta} must be used instead of temporal worldline unwrapping.
+Formalizing PBC-MD worldlines in Lean~4 reveals a clean geometric duality with Eulerian phase imaging: because molecular interactions live on the periodic quotient torus $\prod_d (\mathbb{R}/L_d\mathbb{Z})$, causal worldline unwrapping paired with \texttt{CoupledSvdDct} and \texttt{TorusZeroCarry} achieves $2.62\times\text{--}2.81\times$ lower bitrates than closed-loop TNG velocity DPCM ($4.09\times\text{--}4.47\times$ vs.\ XTC) on collective macromolecular and crystalline phonon trajectories with \emph{zero carry bits}, while \texttt{FundamentalDomainCarry} restores exact $[0, L_d)$ box-array residency for an extra $0.0106\text{--}0.0118\text{ bpc}$. Conversely, when strict per-coordinate $L_\infty$ error guarantees ($\le \frac{1}{2}q_{\mathrm{step}}\Delta_d$), exact lossless archival ($q_{\mathrm{step}}=1$), or uncorrelated Brownian solvent storage is required, closed-loop \texttt{TNG-MicVelDPCM} is strictly preferable; and when coarse frame-saving strides violate the half-box Nyquist limit $|\Delta u_d| < L_d/2$, closed-loop \texttt{TNG-MicVelDPCM} or ultra-fast intra-frame \texttt{XTC-SpatialDelta} must be used instead of temporal worldline unwrapping. Companion Manuscript~III~\cite{onishi2026track3} further extends this quotient-carry synthesis to unit-circle optical wavefields and 2D Angular Spectrum diffraction on calibrated and dispersive Spatial Light Modulators.
+
+\section*{Code, Data, and Formalization Availability}
+
+The complete native Rust PBC-MD codec and deterministic benchmark suite (\texttt{rust/src/md\ub{}trajectory.rs}, \texttt{rust/src/md\ub{}baselines.rs}, \texttt{rust/src/bin/evaluate\ub{}md.rs}), the self-contained Lean~4 (\texttt{v4.37.1}) formal verification suite (\texttt{formal/SATG/PeriodicMD.lean} and all 52 audited theorems in \texttt{formal/SATG/FinalAudit.lean}), and companion manuscripts (\texttt{paper/}) are openly available on GitHub at \url{https://github.com/ioio0024/spectral-arithmetic-tensor-geometry}. The manuscript is released under Creative Commons Attribution 4.0 International (CC BY 4.0), and all Rust software and Lean~4 formalizations are released under the MIT License. The author declares no competing financial interests and received no external funding for this work.
+
+\section*{AI Assistance and Verification Disclosure}
+
+In accordance with contemporary scientific transparency standards, the author discloses that \textbf{Google Gemini (Gemini 4 Carbon)} was used as an AI research and engineering assistant across literature synthesis, mathematical formulation discussions, Lean~4 (\texttt{v4.37.1}) proof implementation, native Rust codec and deterministic MD trajectory benchmark implementation, independent adversarial code/claim auditing, and English manuscript drafting. No external generative AI APIs were used to synthesize trajectory data; all five MD regimes were generated deterministically in native Rust. All theorems in \texttt{formal/SATG/PeriodicMD.lean} (and all 52 cumulative theorems in \texttt{formal/SATG/FinalAudit.lean}) were mechanically checked by the Lean~4 kernel (\texttt{0 sorry}, relying exclusively on standard axioms \texttt{[propext, Classical.choice, Quot.sound]}), and all empirical metrics reported in Tables~\ref{tab:md1}--\ref{tab:md_neg} and Figure~\ref{fig:md_rd} were obtained directly from executed single-threaded \texttt{rustc 1.101.0 --release} benchmark runs on local Apple Silicon hardware. The human author (\textbf{Isamu K. Onishi}) reviewed, audited, and takes full scholarly responsibility for all claims, proofs, code, benchmarks, and conclusions in this work.
 
 \begin{thebibliography}{12}
 \small\raggedright
@@ -534,9 +548,16 @@ D.~Bryant and P.~Tupper.
 \newblock \url{https://arxiv.org/html/2612.34058v1}
 
 \bibitem{onishi2026track1}
-I.~Onishi.
+I.~K.~Onishi.
 \newblock \emph{Spectral Arithmetic Tensor Geometry for 3D Space-Time Modular Phase Streams: Mechanized Dual-Metric Boundaries in Lean~4 and Zero-Bit Quotient-Carry Compression}.
-\newblock Companion Manuscript (\texttt{paper/satg\ub{}track1\ub{}paper.tex}), December 25, 2026.
+\newblock Companion Manuscript~I (\texttt{paper/satg\ub{}track1\ub{}paper.tex}), December 25, 2026.
+\newblock \url{https://github.com/ioio0024/spectral-arithmetic-tensor-geometry}
+
+\bibitem{onishi2026track3}
+I.~K.~Onishi.
+\newblock \emph{Spectral Arithmetic Tensor Geometry for 3D Wavefields and Phase-Only Computer-Generated Holograms: Mechanized Calibrated vs.\ Dispersive SLM Carry Dichotomy in Lean~4 and Angular-Spectrum Diffraction Compression}.
+\newblock Companion Manuscript~III (\texttt{paper/satg\ub{}track3\ub{}cgh\ub{}paper.tex}), December 25, 2026.
+\newblock \url{https://github.com/ioio0024/spectral-arithmetic-tensor-geometry}
 
 \bibitem{berendsen1995gromacs}
 H.~J.~C. Berendsen, D.~van~der~Spoel, and R.~van~Drunen.

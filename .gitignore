@@ -13,8 +13,9 @@ __pycache__/
 dist/
 *.egg-info/
 
-# Benchmark outputs & local images
+# Benchmark outputs & local scratch files
 results/
 *.png
 *.npy
 *.satg
+TASKS.md

@@ -31,7 +31,7 @@
   citecolor=primary,
   urlcolor=primary,
   pdftitle={Spectral Arithmetic Tensor Geometry for 3D Space-Time Modular Phase Streams},
-  pdfauthor={Isamu Onishi}
+  pdfauthor={Isamu K. Onishi}
 }
 
 \setlength{\parskip}{4.5pt plus 1.5pt minus 1pt}
@@ -41,7 +41,7 @@
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\footnotesize\color{muted}Spectral Arithmetic Tensor Geometry (Track 1: 3D Phase)}
-\fancyhead[R]{\footnotesize\color{muted}Lean 4 Formalization \& Rust 3D Phase Evaluation}
+\fancyhead[R]{\footnotesize\color{muted}I.\ K.\ Onishi (2026)}
 \fancyfoot[C]{\small\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
 
@@ -66,8 +66,12 @@
 
 \title{\vspace{-10mm}\textbf{\LARGE Spectral Arithmetic Tensor Geometry for 3D Space-Time Modular Phase Streams:}\\[4pt]
 \large Mechanized Dual-Metric Boundaries in Lean 4 and Zero-Bit Quotient-Carry Compression}
-\author{\textbf{Isamu Onishi}\\
-\small Independent Researcher, Japan}
+\author{%
+  \textbf{Isamu K. Onishi}\\[2pt]
+  \small Independent Researcher, Japan\\
+  \small ORCID: \texttt{0009-0009-8467-1373}\\[3pt]
+  {\footnotesize Code, Lean 4 Proofs \& Benchmark Suite: \href{https://github.com/ioio0024/spectral-arithmetic-tensor-geometry}{\texttt{github.com/ioio0024/spectral-arithmetic-tensor-geometry}}}
+}
 \date{\small December 25, 2026}
 
 \begin{document}
@@ -78,6 +82,8 @@
 \noindent
 Arithmetic Tensor Geometry (ATG), introduced in late 2026 to prove bilinear and trilinear circuit complexity lower bounds, studies tensor approximations that simultaneously tolerate a small Archimedean residual on a dyadic grid $2^{-b}\mathbb{Z}$ and an unrestricted non-Archimedean jump in $2^{q}\mathbb{Z}$. While ATG establishes asymptotic lower bounds when $2^{q}\mathbb{Z}$ errors are freely discarded, physical sensing streams cannot discard $2^{q}$ jumps without destroying measurement fidelity, leaving open whether dual-metric decompositions yield constructive finite-dimensional compression gains and where algebraic or information-theoretic barriers forbid them. In this work, we investigate \emph{Spectral Arithmetic Tensor Geometry} (SATG) through two tightly coupled deliverables: (i) a self-contained Lean~4 (\texttt{v4.37.1}) formalization comprising 36 kernel-verified theorems (\texttt{0 sorry}, zero custom axioms) covering both constructive quotient-carry guarantees and sharp No-Go boundaries; and (ii) a memory-safe (\texttt{\#![forbid(unsafe\ub{}code)]}), single-threaded native Rust 3D/2D tensor codec (\texttt{satg\ub{}codec}) evaluated fairly in \texttt{--release} mode against six full round-trip baselines. Algebraically, we prove in Lean~4 that dual-metric rank collapses identically to zero over any ring in which $2$ is invertible (including $\mathbb{R}$, $\mathbb{C}$, and odd-prime Number-Theoretic Transform rings $\mathbb{Z}/p\mathbb{Z}$) as well as whenever $b + q \le 0$, whereas radix-2 transforms of spatial jumps escape $2^{-b}\mathbb{Z}[i]$ at length $N = 8$ via $\mathbb{Z}[\zeta_8]$, suffer exponential Galois conjugate blowup in $\mathbb{Z}[\sqrt{2}]$, and fail operator invertibility over $\mathbb{Z}/2^m\mathbb{Z}$. Consequently, modular jumps must be separated \emph{prior} to spectral transformation. Constructively, we prove that combining blind 3D Neumann DCT-Poisson unwrapping with zero-bit Euclidean quotient prediction $\hat{k} = \lfloor \hat{u}/2^q \rfloor_{\mathrm{euclid}}$ restricts boundary-carry residuals $\delta_k = k - \hat{k}$ strictly to $\{-1, 0, +1\}$ whenever $|\hat{u} - u| \le 2^q$ and zeroes $\delta_k$ across interior regions. Empirically, on $16 \times 256 \times 256$ 12-bit indirect Time-of-Flight (iToF) 3D raw phase video, \texttt{SATG-Dct3D} achieves $55.03\text{ dB}$ PSNR at $0.0944\text{ bpp}$ ($42.6\times$ lower bitrate at $+4.47\text{ dB}$ higher PSNR than 3D $8\times 8\times 8$ Block-DCT) and $2.65\text{ mm}$ dual-frequency depth RMSE with $0.000\%$ flying pixels at $0.1995\text{ total bpp}$ (versus $9.189\%$ flying pixels and $515.94\text{ mm}$ RMSE for low-rate 3D Block-DCT at $2.1000\text{ bpp}$). Equally important, we report an unexpected topological absorption effect in continuous-circle dual-frequency Vernier/ML-CRT decoding and verify four negative controls---non-modular $1/z$ perspective Z-buffers, smooth unwrapped $K=0$ fields, multiscale natural textures, and 3D i.i.d.\ uniform white noise---where standard causal delta or local block-transform codecs strictly outperform SATG.
 \end{abstract}
+
+{\footnotesize\noindent\textbf{Subjects:} Information Theory (\texttt{cs.IT}); Computer Vision and Pattern Recognition (\texttt{cs.CV}); Logic in Computer Science (\texttt{cs.LO}); Mathematical Software (\texttt{cs.MS}). \textbf{License:} Creative Commons Attribution 4.0 International (CC BY 4.0); accompanying Lean~4 formalization and Rust software under the MIT License.}
 
 \section{Introduction: Separating Asymptotic ATG Lower Bounds from Constructive Compression}
 
@@ -517,9 +523,17 @@ D6B (Noise): \texttt{FramePngLuma (Lossless)} & 1,054,001 & \textbf{8.0414} & $\
 
 \section{Conclusion and Deployment Boundaries}
 
-Spectral Arithmetic Tensor Geometry yields substantial, mathematically grounded compression gains \emph{if and only if} the underlying signal lives on a periodic quotient $\mathbb{R}/2^q\mathbb{Z}$ whose unwrapped lift is spectrally compressible and whose wrap boundaries are sparser than the explicit crossover $k_{\mathrm{max}}$ formalized in \texttt{ModularRank.lean}. For low-to-medium-bitrate 3D iToF phase streams ($< 0.5\text{ bpp}$ per channel) and wrapped interferograms, pre-transform Neumann DCT-Poisson unwrapping paired with zero-bit Euclidean quotient prediction and sparse ternary boundary carries eliminates both Gibbs cliff leakage and CRT flying pixels while cutting bitrate by more than an order of magnitude relative to block-transform codecs. Conversely, whenever discontinuities lack a $2^q$ modulus (perspective $1/z$ depth maps, natural textures), when sub-5~ms real-time encoding at bitrates $\ge 1\text{ bpp}$ is required, or when lossless fidelity is needed on high-entropy data, standard causal delta coding (\texttt{DeltaZstd-3D}) and localized block transforms (\texttt{BlockDct3D}, \texttt{FrameJpegLuma}) remain strictly superior. Natural extensions of the unified Lean~4 quotient-carry core include periodic-boundary molecular dynamics worldlines and multi-plane complex wavefields, each requiring domain-specific distortion metrics beyond scalar PSNR.
+Spectral Arithmetic Tensor Geometry yields substantial, mathematically grounded compression gains \emph{if and only if} the underlying signal lives on a periodic quotient $\mathbb{R}/2^q\mathbb{Z}$ whose unwrapped lift is spectrally compressible and whose wrap boundaries are sparser than the explicit crossover $k_{\mathrm{max}}$ formalized in \texttt{ModularRank.lean}. For low-to-medium-bitrate 3D iToF phase streams ($< 0.5\text{ bpp}$ per channel) and wrapped interferograms, pre-transform Neumann DCT-Poisson unwrapping paired with zero-bit Euclidean quotient prediction and sparse ternary boundary carries eliminates both Gibbs cliff leakage and CRT flying pixels while cutting bitrate by more than an order of magnitude relative to block-transform codecs. Conversely, whenever discontinuities lack a $2^q$ modulus (perspective $1/z$ depth maps, natural textures), when sub-5~ms real-time encoding at bitrates $\ge 1\text{ bpp}$ is required, or when lossless fidelity is needed on high-entropy data, standard causal delta coding (\texttt{DeltaZstd-3D}) and localized block transforms (\texttt{BlockDct3D}, \texttt{FrameJpegLuma}) remain strictly superior. Companion Manuscripts~II~\cite{onishi2026track2} and~III~\cite{onishi2026track3} extend this unified Lean~4 quotient-carry core to Lagrangian periodic-boundary molecular dynamics worldlines (\texttt{.sgmd} v1) and 3D phase-only computer-generated holograms under Angular Spectrum diffraction (\texttt{.sgcg} v1), establishing domain-specific zero-carry vs.\ sparse-carry dichotomies across all 52 audited theorems.
 
-\begin{thebibliography}{10}
+\section*{Code, Data, and Formalization Availability}
+
+The complete native Rust codec and deterministic benchmark suite (\texttt{rust/}, single-threaded \texttt{--release} evaluation binaries \texttt{evaluate}, \texttt{evaluate\ub{}md}, and \texttt{evaluate\ub{}cgh}), the self-contained 52-theorem Lean~4 (\texttt{v4.37.1}) formal verification suite (\texttt{formal/}), and all three companion manuscripts (\texttt{paper/}) are openly available on GitHub at \url{https://github.com/ioio0024/spectral-arithmetic-tensor-geometry}. The manuscript is released under Creative Commons Attribution 4.0 International (CC BY 4.0), and all Rust software and Lean~4 formalizations are released under the MIT License. The author declares no competing financial interests and received no external funding for this work.
+
+\section*{AI Assistance and Verification Disclosure}
+
+In accordance with contemporary scientific transparency standards, the author discloses that \textbf{Google Gemini (Gemini 4 Carbon)} was used as an AI research and engineering assistant across literature synthesis, mathematical formulation discussions, Lean~4 (\texttt{v4.37.1}) proof implementation, native Rust codec and deterministic physics benchmark implementation, independent adversarial code/claim auditing, and English manuscript drafting. No external generative AI APIs were used to synthesize benchmark data; all evaluation volumes were produced deterministically by exact physical and mathematical forward models in native Rust. All 36 Track~1 theorems (and all 52 cumulative theorems in \texttt{formal/SATG/FinalAudit.lean}) were mechanically checked by the Lean~4 kernel (\texttt{0 sorry}, relying exclusively on standard axioms \texttt{[propext, Classical.choice, Quot.sound]}), and all empirical metrics reported in Tables~\ref{tab:itof_1a}--\ref{tab:negative_controls} and Figure~\ref{fig:rd_curves} were obtained directly from executed single-threaded \texttt{rustc 1.101.0 --release} benchmark runs on local Apple Silicon hardware. The human author (\textbf{Isamu K. Onishi}) reviewed, audited, and takes full scholarly responsibility for all claims, proofs, code, benchmarks, and conclusions in this work.
+
+\begin{thebibliography}{12}
 \small\raggedright
 \bibitem{openai2026euclidean}
 OpenAI.
@@ -572,6 +586,18 @@ D.~C. Ghiglia and L.~A. Romero.
 L.~De~Lathauwer, B.~De~Moor, and J.~Vandewalle.
 \newblock A multilinear singular value decomposition.
 \newblock \emph{SIAM Journal on Matrix Analysis and Applications}, 21(4):1253--1278, 2000.
+
+\bibitem{onishi2026track2}
+I.~K.~Onishi.
+\newblock \emph{Spectral Arithmetic Tensor Geometry for Periodic-Boundary Molecular Dynamics Trajectories: Mechanized Quotient-Torus Zero-Carry Dichotomy in Lean~4 and Spatiotemporal Worldline Compression}.
+\newblock Companion Manuscript~II (\texttt{paper/satg\ub{}track2\ub{}md\ub{}paper.tex}), December 25, 2026.
+\newblock \url{https://github.com/ioio0024/spectral-arithmetic-tensor-geometry}
+
+\bibitem{onishi2026track3}
+I.~K.~Onishi.
+\newblock \emph{Spectral Arithmetic Tensor Geometry for 3D Wavefields and Phase-Only Computer-Generated Holograms: Mechanized Calibrated vs.\ Dispersive SLM Carry Dichotomy in Lean~4 and Angular-Spectrum Diffraction Compression}.
+\newblock Companion Manuscript~III (\texttt{paper/satg\ub{}track3\ub{}cgh\ub{}paper.tex}), December 25, 2026.
+\newblock \url{https://github.com/ioio0024/spectral-arithmetic-tensor-geometry}
 \end{thebibliography}
 
 \end{document}

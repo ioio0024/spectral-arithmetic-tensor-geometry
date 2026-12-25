@@ -32,7 +32,7 @@
   citecolor=primary,
   urlcolor=primary,
   pdftitle={Spectral Arithmetic Tensor Geometry for 3D Wavefields and Phase-Only Computer-Generated Holograms},
-  pdfauthor={Isamu Onishi}
+  pdfauthor={Isamu K. Onishi}
 }
 
 \setlength{\parskip}{4.5pt plus 1.5pt minus 1pt}
@@ -42,7 +42,7 @@
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\footnotesize\color{muted}Spectral Arithmetic Tensor Geometry (Track 3: CGH)}
-\fancyhead[R]{\footnotesize\color{muted}Lean 4 Phasor Proofs \& Rust ASM Codec}
+\fancyhead[R]{\footnotesize\color{muted}I.\ K.\ Onishi (2026)}
 \fancyfoot[C]{\small\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
 
@@ -67,8 +67,12 @@
 
 \title{\vspace{-10mm}\textbf{\LARGE Spectral Arithmetic Tensor Geometry for 3D Wavefields and Phase-Only Computer-Generated Holograms:}\\[4pt]
 \large Mechanized Calibrated vs.\ Dispersive SLM Carry Dichotomy in Lean 4 and Angular-Spectrum Diffraction Compression}
-\author{\textbf{Isamu Onishi}\\
-\small Independent Researcher, Japan}
+\author{%
+  \textbf{Isamu K. Onishi}\\[2pt]
+  \small Independent Researcher, Japan\\
+  \small ORCID: \texttt{0009-0009-8467-1373}\\[3pt]
+  {\footnotesize Code, Lean 4 Proofs \& Benchmark Suite: \href{https://github.com/ioio0024/spectral-arithmetic-tensor-geometry}{\texttt{github.com/ioio0024/spectral-arithmetic-tensor-geometry}}}
+}
 \date{\small December 25, 2026}
 
 \begin{document}
@@ -79,6 +83,8 @@
 \noindent
 Dynamic and multi-plane phase-only Computer-Generated Holograms (CGHs) drive liquid-crystal-on-silicon (LCoS) Spatial Light Modulators (SLMs) via 3-way integer command streams $Y \in [0, M)^{T \times H \times W}$ ($2 \le M \le 65{,}536$) that generate complex optical transmittances $\psi_\alpha(y) = \exp\!\bigl(i \alpha (2\pi / M) y\bigr)$, where $\alpha = 1$ at the calibrated $2\pi$ design wavelength $\lambda_0$ and $\alpha \neq 1$ under wavelength dispersion or thermal stroke drift. Wrapping continuous optical phase onto $[0, M)$ creates dense $2\pi$ Fresnel fringe discontinuities that severely degrade direct wrapped-phase block transforms, while branch-cut-free two-channel Cartesian $(\cos\theta, \sin\theta)$ transforms double channel dimensionality and retain high-frequency chirp oscillations across the aperture. Extending \emph{Spectral Arithmetic Tensor Geometry} (SATG) to unit-modulus optical phasors and free-space scalar diffraction, we contribute: (i) eight new kernel-verified theorems in Lean~4 (\texttt{v4.37.1}, \texttt{formal/SATG/WavefieldCGH.lean}, bringing the unified audited SATG formalization to 52 theorems with \texttt{0 sorry} and zero custom axioms); and (ii) a hardened (\texttt{\#![forbid(unsafe\ub{}code)]}), oracle-free native Rust CGH codec (\texttt{.sgcg} v1) evaluated in single-threaded \texttt{--release} mode under exact 2D-FFT Angular Spectrum Method (ASM) Helmholtz propagation against two-channel Cartesian Re/Im 3D Block-DCT, wrapped-phase 3D Block-DCT, closed-loop 3D circular DPCM, and 8/16-bit lossless PNG. Algebraically, we prove a sharp \emph{Calibrated vs.\ Dispersive SLM Carry Dichotomy}: on a $2\pi$-calibrated SLM ($\zeta^M = 1$), unclamped carry-free modulo $\hat{u} \bmod_{\mathrm{euclid}} M$ (\texttt{PhasorZeroCarry}, zero carry bytes) reproduces complex SLM phasors and far-field DFT diffraction spectra identically across arbitrary wrap sheets---and avoids the non-zero boundary phase bias introduced by $[0, M-1]$ clamping---whereas on a dispersive SLM ($\zeta^M = \eta \neq 1$), omitting carries multiplies boundary wrap-flipped pixels by the spurious stroke factor $\eta \neq 1$, cured completely by sparse Euclidean carries (\texttt{CalibratedStrokeCarry}). Empirically, on calibrated 12-bit varifocal Fresnel holograms ($M = 4096$), \texttt{SATG-CGH} reaches $0.0704\text{--}0.1630\text{ bpp}$ at $67.36\text{--}71.20\text{ dB}$ ASM focal-intensity PSNR and $0.99998\text{--}0.99999$ coherent Strehl ($70.7\times\text{--}163.5\times$ lower bitrate than \texttt{CartesianReIm-BDCT3D} at $\sim 68.7\text{ dB}$), while on dispersive non-dyadic LUT holograms ($M = 1000$, $\alpha = 532/633$), \texttt{CalibratedStrokeCarry} adds $+0.0103\text{ bpp}$ ($+338\text{ B}$) to boost focal PSNR by $+14.26\text{ dB}$ over zero-carry projection ($99.8\times\text{--}221.0\times$ smaller than \texttt{CartesianReIm-BDCT3D} at $+8.04\text{--}10.40\text{ dB}$ higher focal PSNR). Conversely, we report honestly that \texttt{CircularMicDPCM-3D} encodes $15.7\times\text{--}46.9\times$ faster than \texttt{SATG-CGH}, and that existing baselines strictly win on random-diffuser Gerchberg--Saxton speckle kinoforms with topological phase vortices, Nyquist-aliased binary $\pi$-phase Dammann gratings ($0.0118\text{ bpp}$ lossless DPCM vs.\ ramp aliasing), and weak-phase $K \equiv 0$ adaptive-optics screens.
 \end{abstract}
+
+{\footnotesize\noindent\textbf{Subjects:} Optics (\texttt{physics.optics}); Information Theory (\texttt{cs.IT}); Logic in Computer Science (\texttt{cs.LO}); Mathematical Software (\texttt{cs.MS}). \textbf{License:} Creative Commons Attribution 4.0 International (CC BY 4.0); accompanying Lean~4 formalization and Rust software under the MIT License.}
 
 \section{Introduction: Optical Wavefields and the Three-Track SATG Duality}
 
@@ -510,6 +516,14 @@ CGH-5 ($K=0$): \texttt{SATG-CGH RawNoUnwrap} [FASTER] & 5,172 & 0.1578 & 54.24 &
 
 Formalizing unit-root SLM phasors and discrete diffraction in Lean~4 completes a three-domain mathematical portrait of Spectral Arithmetic Tensor Geometry across 52 audited theorems. For curl-free, sub-Nyquist optical wavefronts (Fresnel varifocal lenses, beam steering, Zernike aberration compensation, and smooth holographic stereograms), blind 3D DCT-Poisson unwrapping paired with global \texttt{Dct3D} or MGS-synchronized \texttt{Tucker3D} reduces bitrates by $37.6\times\text{--}221.0\times$ relative to circular 3D DPCM and two-channel Cartesian $(\cos,\sin)$ Block-DCT: using zero carry bytes (\texttt{PhasorZeroCarry}) on $2\pi$-calibrated SLMs ($\alpha = 1$), and sparse Euclidean carries (\texttt{CalibratedStrokeCarry}) on dispersive or multi-wavelength SLMs ($\alpha \neq 1$). Conversely, practitioners requiring sub-$3\text{ ms}$ real-time encoding, bit-exact lossless fidelity, or compression of vortex-rich Gerchberg--Saxton diffuser kinoforms and binary $\pi$-phase Dammann gratings should deploy closed-loop \texttt{CircularMicDPCM-3D} (or \texttt{FramePngLuma}), and bypass phase unwrapping (\texttt{NoUnwrapRaw}) whenever weak-phase modulation stays within a single $2\pi$ sheet ($K \equiv 0$).
 
+\section*{Code, Data, and Formalization Availability}
+
+The complete native Rust phase-only CGH codec, 2D-FFT Angular Spectrum diffraction evaluator, and deterministic benchmark suite (\texttt{rust/src/cgh\ub{}wavefield.rs}, \texttt{rust/src/cgh\ub{}baselines.rs}, \texttt{rust/src/bin/evaluate\ub{}cgh.rs}), the self-contained Lean~4 (\texttt{v4.37.1}) formal verification suite (\texttt{formal/SATG/WavefieldCGH.lean} and all 52 audited theorems in \texttt{formal/SATG/FinalAudit.lean}), and companion manuscripts (\texttt{paper/}) are openly available on GitHub at \url{https://github.com/ioio0024/spectral-arithmetic-tensor-geometry}. The manuscript is released under Creative Commons Attribution 4.0 International (CC BY 4.0), and all Rust software and Lean~4 formalizations are released under the MIT License. The author declares no competing financial interests and received no external funding for this work.
+
+\section*{AI Assistance and Verification Disclosure}
+
+In accordance with contemporary scientific transparency standards, the author discloses that \textbf{Google Gemini (Gemini 4 Carbon)} was used as an AI research and engineering assistant across literature synthesis, mathematical formulation discussions, Lean~4 (\texttt{v4.37.1}) proof implementation, native Rust CGH codec and 2D-FFT ASM diffraction benchmark implementation, independent adversarial code/claim auditing, and English manuscript drafting. No external generative AI APIs were used to synthesize hologram sequences; all five optical wavefield regimes were generated deterministically in native Rust. All theorems in \texttt{formal/SATG/WavefieldCGH.lean} (and all 52 cumulative theorems in \texttt{formal/SATG/FinalAudit.lean}) were mechanically checked by the Lean~4 kernel (\texttt{0 sorry}, relying exclusively on standard axioms \texttt{[propext, Classical.choice, Quot.sound]}), and all empirical metrics reported in Tables~\ref{tab:cgh1}--\ref{tab:cgh_neg} and Figure~\ref{fig:cgh_rd} were obtained directly from executed single-threaded \texttt{rustc 1.101.0 --release} benchmark runs on local Apple Silicon hardware. The human author (\textbf{Isamu K. Onishi}) reviewed, audited, and takes full scholarly responsibility for all claims, proofs, code, benchmarks, and conclusions in this work.
+
 \begin{thebibliography}{12}
 \small\raggedright
 \bibitem{openai2026euclidean}
@@ -543,14 +557,16 @@ D.~Bryant and P.~Tupper.
 \newblock \url{https://arxiv.org/html/2612.34058v1}
 
 \bibitem{onishi2026track1}
-I.~Onishi.
+I.~K.~Onishi.
 \newblock \emph{Spectral Arithmetic Tensor Geometry for 3D Space-Time Modular Phase Streams: Mechanized Dual-Metric Boundaries in Lean~4 and Zero-Bit Quotient-Carry Compression}.
 \newblock Companion Manuscript~I (\texttt{paper/satg\ub{}track1\ub{}paper.tex}), December 25, 2026.
+\newblock \url{https://github.com/ioio0024/spectral-arithmetic-tensor-geometry}
 
 \bibitem{onishi2026track2}
-I.~Onishi.
+I.~K.~Onishi.
 \newblock \emph{Spectral Arithmetic Tensor Geometry for Periodic-Boundary Molecular Dynamics Trajectories: Mechanized Quotient-Torus Zero-Carry Dichotomy in Lean~4 and Spatiotemporal Worldline Compression}.
 \newblock Companion Manuscript~II (\texttt{paper/satg\ub{}track2\ub{}md\ub{}paper.tex}), December 25, 2026.
+\newblock \url{https://github.com/ioio0024/spectral-arithmetic-tensor-geometry}
 
 \bibitem{goodman2017fourier}
 J.~W. Goodman.

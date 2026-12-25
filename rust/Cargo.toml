@@ -2,8 +2,10 @@
 name = "satg_codec"
 version = "0.1.0"
 edition = "2021"
-description = "3D space-time modular phase and tensor codec based on Spectral Arithmetic Tensor Geometry with quotient prediction and ternary boundary-carry correction"
+authors = ["Isamu K. Onishi"]
+description = "Spectral Arithmetic Tensor Geometry (SATG) codecs and benchmarks for 3D modular phase video (.satg), periodic-boundary MD trajectories (.sgmd), and phase-only CGH wavefields (.sgcg)"
 license = "MIT"
+repository = "https://github.com/ioio0024/spectral-arithmetic-tensor-geometry"
 
 [dependencies]
 crc32fast = "1.4"

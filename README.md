@@ -1,5 +1,8 @@
 # Spectral Arithmetic Tensor Geometry (SATG)
 
+**Author:** Isamu K. Onishi (Independent Researcher, Japan; ORCID: `0009-0009-8467-1373`)  
+**Repository:** `https://github.com/ioio0024/spectral-arithmetic-tensor-geometry`
+
 Mechanized dual-metric algebraic boundaries in **Lean 4 (`v4.37.1`)** (**52 kernel-verified theorems**, `0 sorry`, zero custom axioms) and an oracle-free, memory-safe **native Rust codec suite (`satg_codec`)** spanning three complementary physical domains:
 
 1. **Track 1 — Eulerian 3D Space-Time Modular Phase & iToF Video (`T x H x W`, `M = 2^q`)**: Fixed-grid indirect Time-of-Flight (iToF) raw phase video and 2D wrapped interferograms compressed via blind 3D Neumann DCT-Poisson unwrapping, separable 3D-DCT / 3-way Tucker spectral layers, zero-bit Euclidean quotient prediction (`div_euclid`), and sparse ternary boundary carries (`delta_k in {-1, 0, +1}`) in the 44-byte `.satg` v2 container (`paper/satg_track1_paper.tex` / `paper/satg_track1_paper.pdf`).
@@ -176,6 +179,10 @@ Measured single-threaded on Apple Silicon (`aarch64-apple-darwin`, `rustc 1.101.
 | **CGH-4. Sub-Nyquist Binary $\pi$-Phase Dammann Grating (`y in {0, 128}`)** | `Tucker3D`: `0.6814 bpp` (`10.74 dB` Arr); `Dct3D`: `Strehl = 0.60434` (`25.586%` flips) | `CircularMicDPCM-3D (q=1)`: **Lossless `0.0118 bpp` (`193 B`, `Strehl = 1.00000`)**; `FramePngLuma-8bit`: **Lossless `0.0938 bpp`** | Every $\pm M/2$ edge hits the half-period Nyquist discontinuity (`binary_pi_grating_unwrap_ramp_aliasing`), aliasing unwrapping into a runaway linear ramp |
 | **CGH-5. Weak-Phase Adaptive-Optics Zernike Screen ($K = 0$, `M=4096`)** | `5,172 B` (`0.1578 bpp`), `IntZ = 54.45 dB`, `Strehl = 1.00000` (`85.30 ms`) | `SATG-CGH RawNoUnwrap`: **`5,172 B` (`0.1578 bpp`), `IntZ = 54.45 dB` (`68.67 ms`, `1.24x` faster)** | Zero $2\pi$ wraps inside `[1100, 2950]` yield `0.00 dB` quality gain and `0 B` size reduction while paying 3D DCT-Poisson unwrapping CPU cost |
 
+## AI Assistance & Verification Disclosure
+
+Google Gemini (Gemini 4 Carbon) was used as an AI research and engineering assistant across literature synthesis, mathematical formulation discussions, Lean 4 (`v4.37.1`) proof implementation, native Rust codec and deterministic benchmark implementation, independent adversarial code/claim auditing, and English manuscript drafting. All 52 theorems in `formal/` were mechanically checked by the Lean 4 kernel (`0 sorry`, relying exclusively on standard axioms `[propext, Classical.choice, Quot.sound]`), and all empirical metrics were obtained directly from executed single-threaded `rustc 1.101.0 --release` benchmark runs on local Apple Silicon hardware. The human author (**Isamu K. Onishi**) reviewed, audited, and takes full scholarly responsibility for all claims, proofs, code, benchmarks, and conclusions in this repository, and declares no competing financial interests or external funding.
+
 ## License
 
-Code and Lean 4 formal proofs are released under the MIT License. See `paper/satg_track1_paper.pdf` (Track 1), `paper/satg_track2_md_paper.pdf` (Track 2), and `paper/satg_track3_cgh_paper.pdf` (Track 3) for the complete technical manuscripts and literature references.
+All Rust source code (`rust/`) and Lean 4 formalizations (`formal/`) are released under the [MIT License](LICENSE). Companion technical manuscripts (`paper/satg_track1_paper.pdf`, `paper/satg_track2_md_paper.pdf`, and `paper/satg_track3_cgh_paper.pdf`) are released under Creative Commons Attribution 4.0 International (CC BY 4.0).
