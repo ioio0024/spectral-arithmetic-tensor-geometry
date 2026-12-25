@@ -1,0 +1,579 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,margin=20mm,headheight=14pt]{geometry}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{fancyhdr}
+\usepackage[hyphens]{url}
+\usepackage{hyperref}
+
+\Urlmuskip=0mu plus 2mu\relax
+
+\definecolor{primary}{RGB}{18,68,122}
+\definecolor{accent}{RGB}{186,62,29}
+\definecolor{tealacc}{RGB}{16,118,110}
+\definecolor{muted}{RGB}{92,102,114}
+\definecolor{boxbg}{RGB}{242,246,251}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=primary,
+  pdftitle={Spectral Arithmetic Tensor Geometry for 3D Wavefields and Phase-Only Computer-Generated Holograms},
+  pdfauthor={Isamu Onishi}
+}
+
+\setlength{\parskip}{4.5pt plus 1.5pt minus 1pt}
+\setlength{\parindent}{0pt}
+\emergencystretch=1.5em
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{muted}Spectral Arithmetic Tensor Geometry (Track 3: CGH)}
+\fancyhead[R]{\small\color{muted}Lean 4 Phasor Proofs \& Rust ASM Codec}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Breakable underscore helper for Lean 4 and Rust identifiers
+\newcommand{\ub}{\_\allowbreak}
+
+\newcommand{\takeaway}[2]{%
+  \vspace{4pt}\noindent\colorbox{boxbg}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{3pt}\textbf{\color{primary}#1:}\hspace{0.4em}#2\vspace{3pt}%
+    }%
+  }\vspace{4pt}%
+}
+
+\title{\vspace{-10mm}\textbf{\LARGE Spectral Arithmetic Tensor Geometry for 3D Wavefields and Phase-Only Computer-Generated Holograms:}\\[4pt]
+\large Mechanized Calibrated vs.\ Dispersive SLM Carry Dichotomy in Lean 4 and Angular-Spectrum Diffraction Compression}
+\author{\textbf{Isamu Onishi}\\
+\small Independent Researcher, Japan}
+\date{\small December 25, 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+\noindent
+Dynamic and multi-plane phase-only Computer-Generated Holograms (CGHs) drive liquid-crystal-on-silicon (LCoS) Spatial Light Modulators (SLMs) via 3-way integer command streams $Y \in [0, M)^{T \times H \times W}$ ($2 \le M \le 65{,}536$) that generate complex optical transmittances $\psi_\alpha(y) = \exp\!\bigl(i \alpha (2\pi / M) y\bigr)$, where $\alpha = 1$ at the calibrated $2\pi$ design wavelength $\lambda_0$ and $\alpha \neq 1$ under wavelength dispersion or thermal stroke drift. Wrapping continuous optical phase onto $[0, M)$ creates dense $2\pi$ Fresnel fringe discontinuities that severely degrade direct wrapped-phase block transforms, while branch-cut-free two-channel Cartesian $(\cos\theta, \sin\theta)$ transforms double channel dimensionality and retain high-frequency chirp oscillations across the aperture. Extending \emph{Spectral Arithmetic Tensor Geometry} (SATG) to unit-modulus optical phasors and free-space scalar diffraction, we contribute: (i) eight new kernel-verified theorems in Lean~4 (\texttt{v4.37.1}, \texttt{formal/SATG/WavefieldCGH.lean}, bringing the unified audited SATG formalization to 52 theorems with \texttt{0 sorry} and zero custom axioms); and (ii) a hardened (\texttt{\#![forbid(unsafe\ub{}code)]}), oracle-free native Rust CGH codec (\texttt{.sgcg} v1) evaluated in single-threaded \texttt{--release} mode under exact 2D-FFT Angular Spectrum Method (ASM) Helmholtz propagation against two-channel Cartesian Re/Im 3D Block-DCT, wrapped-phase 3D Block-DCT, closed-loop 3D circular DPCM, and 8/16-bit lossless PNG. Algebraically, we prove a sharp \emph{Calibrated vs.\ Dispersive SLM Carry Dichotomy}: on a $2\pi$-calibrated SLM ($\zeta^M = 1$), unclamped carry-free modulo $\hat{u} \bmod_{\mathrm{euclid}} M$ (\texttt{PhasorZeroCarry}, zero carry bytes) reproduces complex SLM phasors and far-field DFT diffraction spectra identically across arbitrary wrap sheets---and avoids the non-zero boundary phase bias introduced by $[0, M-1]$ clamping---whereas on a dispersive SLM ($\zeta^M = \eta \neq 1$), omitting carries multiplies boundary wrap-flipped pixels by the spurious stroke factor $\eta \neq 1$, cured completely by sparse Euclidean carries (\texttt{CalibratedStrokeCarry}). Empirically, on calibrated 12-bit varifocal Fresnel holograms ($M = 4096$), \texttt{SATG-CGH} reaches $0.0704\text{--}0.1630\text{ bpp}$ at $67.36\text{--}71.20\text{ dB}$ ASM focal-intensity PSNR and $0.99998\text{--}0.99999$ coherent Strehl ($70.7\times\text{--}163.6\times$ lower bitrate than \texttt{CartesianReIm-BDCT3D} at $\sim 68.7\text{ dB}$), while on dispersive non-dyadic LUT holograms ($M = 1000$, $\alpha = 532/633$), \texttt{CalibratedStrokeCarry} adds $+0.0104\text{ bpp}$ to boost focal PSNR by $+14.26\text{ dB}$ over zero-carry projection ($99.8\times\text{--}221.0\times$ smaller than \texttt{CartesianReIm-BDCT3D} at $+8.04\text{--}10.40\text{ dB}$ higher focal PSNR). Conversely, we report honestly that \texttt{CircularMicDPCM-3D} encodes $15.7\times\text{--}46.9\times$ faster than \texttt{SATG-CGH}, and that existing baselines strictly win on random-diffuser Gerchberg--Saxton speckle kinoforms with topological phase vortices, Nyquist-aliased binary $\pi$-phase Dammann gratings ($0.0118\text{ bpp}$ lossless DPCM vs.\ ramp aliasing), and weak-phase $K \equiv 0$ adaptive-optics screens.
+\end{abstract}
+
+\section{Introduction: Optical Wavefields and the Three-Track SATG Duality}
+
+Holographic near-eye displays, dynamic optical tweezers, and multi-plane laser lithography drive phase-only Spatial Light Modulators (SLMs)---kinoform wavefront modulators in the sense of Lesem, Hirsch, and Jordan~\cite{lesem1969kinoform}---with 3-way integer lookup-table (LUT) sequences
+\begin{equation}
+  Y \in \bigl([0, M) \cap \mathbb{Z}\bigr)^{T \times H \times W}, \qquad \psi_\alpha(Y_{t,r,c}) = \exp\!\left(i\,\alpha\,\frac{2\pi}{M}\,Y_{t,r,c}\right) \in \mathbb{S}^1 \subset \mathbb{C},
+  \label{eq:slm_phasor}
+\end{equation}
+where $M \in [2, 65{,}536]$ is the integer DAC or calibrated voltage-LUT period (covering both dyadic $8$/$12$/$16$-bit drivers and non-dyadic calibrated phase tables such as $M = 1000$), and $\alpha = \Delta\phi_{\max}/(2\pi) > 0$ is the dimensionless full-scale SLM phase-stroke ratio~\cite{goodman2017fourier,blinder2019holographic}. When the SLM is illuminated at its calibrated design wavelength $\lambda_0$, $\alpha = 1$ ($\psi_1(y + M) = \psi_1(y)$). When the same LUT is illuminated at another wavelength $\lambda \neq \lambda_0$ (e.g., time-sequential RGB illumination sharing a $532\text{ nm}$ LUT at $633\text{ nm}$, ignoring secondary liquid-crystal refractive-index dispersion so $\alpha \approx \lambda_0 / \lambda = 532/633 \approx 0.840442$) or experiences thermal voltage drift, $\alpha \neq 1$ and full-scale wrap jumps $y \mapsto y \pm M$ induce physical complex wavefront tears $\psi_\alpha(y \pm M) = e^{\pm i 2\pi \alpha}\psi_\alpha(y) \neq \psi_\alpha(y)$.
+
+Downstream optical image formation does not inspect $Y$ directly in Euclidean integer norm; instead, the 2D complex aperture wavefield $U_0(r, c; t) = \psi_\alpha(Y_{t,r,c})$ propagates across free space of axial distance $z$ to a focal plane $U_z(r, c; t)$ governed by the Helmholtz Angular Spectrum Method (ASM)~\cite{goodman2017fourier}. As surveyed by Blinder et al.~\cite{blinder2019holographic}, standard image and video codecs struggle on digital holograms because wrapped phase maps contain sharp $0 \leftrightarrow M$ sawtooth fringes across every Fresnel zone, whereas transforming $(\cos\theta, \sin\theta)$ directly in Cartesian coordinates converts a smooth quadratic lens phase $\phi(x) = \kappa x^2$ into high-frequency chirp oscillations $\cos(\kappa x^2), \sin(\kappa x^2)$ whose spatial bandwidth grows linearly across the aperture.
+
+\paragraph{Scope Relative to Arithmetic Tensor Geometry and Companion Papers~I \& II.}
+Recent preprints on \emph{Arithmetic Tensor Geometry} (ATG)~\cite{openai2026euclidean,openai2026atg,eto2026integers,feng2026atg,bryant2026atg} establish asymptotic bilinear and trilinear circuit lower bounds under simultaneous Archimedean ($2^{-b}\mathbb{Z}$) and $2$-adic ($2^q\mathbb{Z}$) tolerances where modular jumps are freely discarded, without providing a constructive finite-dimensional data codec. Across Companion Papers~I~\cite{onishi2026track1} (Track~1: 3D Eulerian iToF/interferometric phase sensors), II~\cite{onishi2026track2} (Track~2: 3D Lagrangian periodic-boundary molecular dynamics worldlines), and the present work (Track~3: 3D optical wavefields and phase-only CGHs), SATG constructs oracle-free quotient-unwrapped spectral codecs while proving that each physical observable class obeys a distinct \emph{boundary-carry law} (Table~\ref{tab:three_track_duality}).
+
+\begin{table}[!htbp]
+\centering
+\caption{Unified three-track SATG boundary-carry synthesis across 52 Lean~4 theorems.}
+\label{tab:three_track_duality}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}p{2.7cm} >{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Track} & \textbf{Modulus \& Grid} & \textbf{Physical Observable} & \textbf{Proven Carry \& Clamping Law} \\
+\midrule
+\textbf{Track 1}~\cite{onishi2026track1} (\texttt{.satg}) & Dyadic $M = 2^q$, $T \times H \times W$ & Single-channel $[0, 2^q)$ range / phase array & \textbf{Sparse Carry + Clamping Mandatory:} omitting ternary $\delta_k$ degrades 1-freq iToF depth RMSE by $10.98\times$. \\
+\addlinespace[2pt]
+\textbf{Track 2}~\cite{onishi2026track2} (\texttt{.sgmd}) & General $M_d \ge 2$, $N_{\mathrm{atoms}} \times 3 \times T$ & Quotient torus $\prod_d (\mathbb{R}/L_d\mathbb{Z})$ MIC vectors & \textbf{Zero Carry Exact for MIC:} zero-carry \texttt{Torus\-Zero\-Carry} ($G=\emptyset$) preserves MIC positions \& bonds; \texttt{FundCarry} restores $[0, L_d)$. \\
+\addlinespace[2pt]
+\textbf{Track 3} (\texttt{.sgcg}) & General $M \ge 2$, $T \times H \times W$ & Unit-circle phasor $\psi_\alpha(y)$ \& 2D-ASM diffraction & \textbf{Bifurcated by Stroke $\alpha$:} at $\alpha = 1$ ($\zeta^M=1$), unclamped zero-carry (\texttt{Phasor0}) is exact \emph{and} strictly beats $[0,M-1]$ clamping; at $\alpha \neq 1$ ($\zeta^M \neq 1$), sparse \texttt{StrokeCarry} is mandatory. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Contributions.}
+\begin{itemize}
+  \item \textbf{Mechanized Unit-Root Phasor \& Diffraction Algebra in Lean~4 (\texttt{WavefieldCGH.lean}):} We formalize signed unit-root exponentiation \texttt{zpowUnit} over arbitrary \texttt{CommRingModel R} and prove eight kernel-audited theorems (Table~\ref{tab:lean_cgh}, expanding \texttt{FinalAudit.lean} from 44 to 52 theorems, \texttt{0 sorry}, zero custom axioms): group homomorphism (\texttt{zpowUnit\ub{}add}), calibrated $2\pi$-SLM zero-carry phasor exactness (\texttt{calibrated\ub{}slm\ub{}phasor\ub{}zero\ub{}carry\ub{}exact}), boundary circular bias of Track-1-style $[0, M-1]$ clamping vs.\ zero-carry modulo (\texttt{clamped\ub{}carry\ub{}vs\ub{}zero\ub{}carry\ub{}boundary\ub{}bias}), dispersive SLM ($\zeta^M \neq 1$) wrap-flip phasor fault and sparse carry cure with concrete $\mathbb{Z}[\zeta_8]$ half-wave witness (\texttt{miscalibrated\ub{}slm\ub{}wrap\ub{}flip\ub{}phasor\ub{}fault}), non-unwrapped midpoint destructive nulling in $\mathbb{Z}[\zeta_8]$ (\texttt{raw\ub{}phase\ub{}smoothing\ub{}destructive\ub{}null\ub{}cyclo8}), far-field \texttt{dft1D} additivity and zero-carry propagated spectrum invariance (\texttt{calibrated\ub{}farfield\ub{}dft\ub{}zero\ub{}carry\ub{}invariance}), quadratic Fresnel-chirp constant second difference $2\kappa$ vs.\ half-period Nyquist slope aliasing (\texttt{fresnel\ub{}chirp\ub{}second\ub{}diff\ub{}and\ub{}nyquist\ub{}limit}), and binary $\pi$-phase Dammann grating ramp aliasing (\texttt{binary\ub{}pi\ub{}grating\ub{}unwrap\ub{}ramp\ub{}aliasing}).
+  \item \textbf{Hardened Native Rust CGH Codec, Four Baselines \& Exact 2D-FFT ASM Evaluator (\texttt{rust/}):} Under crate-wide \texttt{\#![forbid(unsafe\ub{}code)]}, we implement \texttt{cgh\ub{}wavefield.rs} (52-byte \texttt{.sgcg} v1 wire format, general-modulus zero-mean-sheet 3D Neumann DCT-Poisson unwrapper \texttt{blind\ub{}unwrap\ub{}cgh\ub{}3d}, modified Gram-Schmidt synchronized \texttt{Tucker3D} and \texttt{Dct3D}, isolated \texttt{decode\ub{}cgh(\&[u8])}, and exact Helmholtz 2D-FFT \texttt{propagate\ub{}asm\ub{}2d}) plus four round-trip baselines in \texttt{cgh\ub{}baselines.rs}, passing $16/16$ \texttt{--release} test suites ($1{,}200$ deterministic CGH fuzz cases) and killing $6/6$ Lean + $6/6$ Rust Track-3 destructive mutants ($25/25$ Lean and $19/19$ Rust cumulative mutants killed).
+  \item \textbf{Balanced Five-Regime Optical Benchmark (\texttt{evaluate\ub{}cgh.rs}):} Across 30 operating points (\texttt{CGH-1}--\texttt{CGH-5}), we benchmark exact wire bitrate (\texttt{bpp}, counting all 52B/40B/32B headers) against SLM phasor PSNR, 2D-ASM focal intensity PSNR, coherent Strehl ratio, raw command-array PSNR, wrap-flip rate, and single-threaded encode/decode latency.
+\end{itemize}
+
+\section{Mechanized Optical Phasor and Diffraction Theory in Lean 4}
+\label{sec:lean_cgh}
+
+All Track~3 formal proofs reside in \texttt{formal/SATG/WavefieldCGH.lean} and compile cleanly under \texttt{leanprover/lean4:v4.37.1} with \texttt{autoImplicit = false}. To reason exact-arithmetically without floating-point rounding or unverified complex-analysis axioms, we model the elementary SLM phase step $e^{i\alpha(2\pi/M)}$ as an invertible root $\zeta \in R$ with explicit inverse $\zeta_{\mathrm{inv}} \in R$ ($\zeta \cdot \zeta_{\mathrm{inv}} = 1$) inside any commutative ring \texttt{CommRingModel R} (instantiated constructively by the cyclotomic ring $\mathrm{Cyclo8} \cong \mathbb{Z}[\zeta_8]/(\zeta_8^4 + 1)$ from \texttt{BitReversalDFT.lean}).
+
+\subsection{Signed Unit-Root Homomorphism and the Calibrated vs.\ Dispersive SLM Dichotomy}
+
+\begin{definition}[Signed Unit-Root Optical Phasor \texttt{zpowUnit}]
+For $\zeta, \zeta_{\mathrm{inv}} \in R$ satisfying $\zeta \cdot \zeta_{\mathrm{inv}} = 1$ and any signed phase command $n \in \mathbb{Z}$, \texttt{WavefieldCGH.lean} defines
+\begin{equation}
+  \mathrm{zpowUnit}(\zeta, \zeta_{\mathrm{inv}}, n) \coloneqq
+  \begin{cases}
+    \zeta^{\mathrm{toNat}(n)}, & \text{if } n \ge 0, \\
+    \zeta_{\mathrm{inv}}^{\mathrm{toNat}(-n)}, & \text{if } n < 0.
+  \end{cases}
+\end{equation}
+Theorem~\texttt{zpowUnit\ub{}add} proves across all four sign quadrants of $(a, b) \in \mathbb{Z}^2$ that $\mathrm{zpowUnit}(\zeta, \zeta_{\mathrm{inv}}, a + b) = \mathrm{zpowUnit}(\zeta, \zeta_{\mathrm{inv}}, a) \cdot \mathrm{zpowUnit}(\zeta, \zeta_{\mathrm{inv}}, b)$.
+\end{definition}
+
+\begin{theorem}[Calibrated $2\pi$-SLM Zero-Carry Exactness vs.\ Clamped Carry Boundary Bias]
+\label{thm:cgh_calibrated}
+Let $\zeta \cdot \zeta_{\mathrm{inv}} = 1$ in $R$ and suppose an $M$-level SLM is calibrated to an exact $2\pi$ full-scale stroke ($\zeta^M = 1$):
+\begin{enumerate}
+  \item \textbf{Zero-Carry Phasor \& Far-Field DFT Invariance (\textup{\texttt{calibrated\ub{}slm\ub{}phasor\ub{}zero\ub{}carry\ub{}exact}}, \textup{\texttt{calibrated\ub{}farfield\ub{}dft\ub{}zero\ub{}carry\ub{}invariance}}):} For any $M \ge 1$ and any unwrapped spectral approximation $\hat{u}(x) = y(x) + M k(x) - l(x)$ ($x \in \mathrm{Fin}\;N$), carry-free Euclidean modulo projection $\hat{u}(x) \bmod_{\mathrm{euclid}} M$ satisfies identically, with \textbf{zero transmitted carry bits},
+  \begin{align}
+    \mathrm{zpowUnit}\bigl(\zeta, \zeta_{\mathrm{inv}},\, \hat{u}(x) \bmod_{\mathrm{euclid}} M\bigr) &= \mathrm{zpowUnit}\bigl(\zeta, \zeta_{\mathrm{inv}},\, y(x) - l(x)\bigr), \\
+    \mathrm{dft1D}_{N,\omega}\!\Bigl(\psi_{\zeta}\bigl(\hat{u} \bmod_{\mathrm{euclid}} M\bigr)\Bigr)(f) &= \mathrm{dft1D}_{N,\omega}\!\Bigl(\psi_{\zeta}(y - l)\Bigr)(f)
+  \end{align}
+  at every spatial frequency / focal coordinate $f \in \mathrm{Fin}\;N$ (where $\psi_{\zeta}(v)(x) \coloneqq \mathrm{zpowUnit}(\zeta, \zeta_{\mathrm{inv}}, v(x))$), alongside exact wavefield superposition $\mathrm{dft1D}_{N,\omega}(\psi_1 + \psi_2) = \mathrm{dft1D}_{N,\omega}(\psi_1) + \mathrm{dft1D}_{N,\omega}(\psi_2)$.
+  \item \textbf{Strict Suboptimality of $[0, M-1]$ Clamping on $2\pi$-SLMs (\textup{\texttt{clamped\ub{}carry\ub{}vs\ub{}zero\ub{}carry\ub{}boundary\ub{}bias}}):} Let $M \ge 3$ and consider a lower-boundary pixel $y = 0$ with positive spectral residual $1 \le l < M - \lfloor M/2 \rfloor$ ($\hat{u} = M k - l$). Whereas unclamped zero-carry modulo $\hat{u} \bmod_{\mathrm{euclid}} M = M - l$ has \textbf{zero} circular phase bias $\mathrm{wrapDiff}\bigl(M, (\hat{u} \bmod_{\mathrm{euclid}} M) - (0 - l)\bigr) = 0$, Track-1-style clamped carry reconstruction $\mathrm{clamp}_{[0,M-1]}(0 - l) = 0$ pins the phase at $0$, introducing a non-zero circular bias $\mathrm{wrapDiff}\bigl(M, \mathrm{clamp}_{[0,M-1]}(0 - l) - (0 - l)\bigr) = l > 0$ and a strict phasor error $1 \neq \zeta_{\mathrm{inv}}$ whenever $l = 1$ and $\zeta \neq 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Dispersive SLM Wrap-Flip Phasor Fault and Sparse Carry Cure]
+\label{thm:cgh_dispersive}
+Formalized in \textup{\texttt{miscalibrated\ub{}slm\ub{}wrap\ub{}flip\ub{}phasor\ub{}fault}}: let $M \ge 1$, $\zeta \cdot \zeta_{\mathrm{inv}} = 1$, and suppose the SLM is operated off its design wavelength so $\eta \coloneqq \zeta^M \neq 1$. Across any lower boundary wrap-flip pixel ($0 \le y < l < M$, $\hat{u} = y + M k - l$):
+\begin{enumerate}
+  \item Carry-free modulo projection multiplies the target phasor by the spurious full-stroke factor $\eta = \zeta^M$:
+  \begin{equation}
+    \mathrm{zpowUnit}\bigl(\zeta, \zeta_{\mathrm{inv}},\, \hat{u} \bmod_{\mathrm{euclid}} M\bigr) = \zeta^M \cdot \mathrm{zpowUnit}\bigl(\zeta, \zeta_{\mathrm{inv}},\, y - l\bigr).
+  \end{equation}
+  \item Transmitting SATG's sparse Euclidean carry $\delta_k = \mathrm{carryResidual}(M, k, \hat{u}) = k - \lfloor \hat{u}/M \rfloor_{\mathrm{euclid}}$ restores $\mathrm{reconstructWithCarry}(M, \hat{u}, \delta_k) = y - l$ and the exact target phasor $\mathrm{zpowUnit}(\zeta, \zeta_{\mathrm{inv}}, y - l)$ (with hardware LUT output clamped to $[0, M-1]$ on physical DACs).
+  \item \textbf{Non-Vacuous $\mathbb{Z}[\zeta_8]$ Half-Wave Witness:} For $M = 4$ with elementary step $\zeta_8 \in \mathrm{Cyclo8}$ ($\zeta_8^4 = -1$, corresponding to $\alpha = 1/2$), at $y = 0, k = 0, l = 1$, carry-free modulo yields $\zeta_8^3$ whereas the true unwrapped phasor is $\zeta_8^{-1} = -\zeta_8^3 \neq \zeta_8^3$ (an exact $\pi$ phase inversion).
+\end{enumerate}
+\end{theorem}
+
+\subsection{Non-Unwrapped Destructive Nulling, Fresnel Chirps, and Grating No-Go Limits}
+
+\begin{theorem}[Destructive Interference of Non-Unwrapped Smoothing, Fresnel Chirp Curvature, and Binary $\pi$-Grating Aliasing]
+\label{thm:cgh_nogo}
+Formalized in \textup{\texttt{WavefieldCGH.lean}}:
+\begin{enumerate}
+  \item \textbf{Coherent Destructive Nulling (\textup{\texttt{raw\ub{}phase\ub{}smoothing\ub{}destructive\ub{}null\ub{}cyclo8}}):} In $\mathrm{Cyclo8}$ ($M = 8$), smoothing two adjacent Fresnel-fringe pixels $y_0 = 7$ ($\zeta_8^7$) and $y_1 = 1$ ($\zeta_8^1$, true unwrapped midpoint $y_{\mathrm{true}} = 0$, phasor $+1$) directly in $[0, 8)$ yields $y_{\mathrm{rawAvg}} = (7 + 1)/2 = 4$ ($\zeta_8^4 = -1$). Coherent interference with a unit reference wave $+1$ collapses to exact zero ($1 + \zeta_8^4 = 0$) instead of constructive peak $+2$.
+  \item \textbf{Fresnel Chirp Compressibility vs.\ Steep-NA Nyquist Limit (\textup{\texttt{fresnel\ub{}chirp\ub{}second\ub{}diff\ub{}and\ub{}nyquist\ub{}limit}}):} For any discrete quadratic Fresnel-lens profile $u(x) = c_0 + c_1 x + \kappa x^2$, the unwrapped second difference is constant across the entire aperture, $u(x+2) - 2u(x+1) + u(x) = 2\kappa$, whereas at local slope $\Delta u = H$ ($M = 2H, H \ge 1$), $\mathrm{wrapDiff}(2H, y_1 - y_0) = -H \neq +H$, breaking phase unwrapping beyond the numerical-aperture Nyquist radius.
+  \item \textbf{Binary $\pi$-Phase Dammann Grating Ramp Aliasing (\textup{\texttt{binary\ub{}pi\ub{}grating\ub{}unwrap\ub{}ramp\ub{}aliasing}}):} For a stationary binary $\pi$-phase Dammann grating~\cite{dammann1971multiple} $y(x) \in \{0, H\}$ ($M = 2H, H \ge 1$, alternating $0, H, 0, H, \dots$), both rising ($+H$) and falling ($-H$) transitions map to $-H$ under half-open principal wrapping $\mathrm{wrapDiff}(2H, \pm H) = -H$, causing causal 1D phase unwrapping to hallucinate a runaway linear prism ramp $\mathrm{worldlineUnwrap}(2H, y, x) = -H \cdot x$ for all $x \in \mathbb{N}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[!htbp]
+\centering
+\caption{Track~3 kernel-audited Lean~4 (\texttt{v4.37.1}) theorems in \texttt{formal/SATG/WavefieldCGH.lean} (bringing the unified repository formalization in \texttt{FinalAudit.lean} to 52 theorems, \texttt{0 sorry}, zero custom axioms).}
+\label{tab:lean_cgh}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Theorem Identifier (\texttt{SATG.*})} & \textbf{Mechanized Statement \& Wavefield Significance} \\
+\midrule
+\texttt{zpowUnit\ub{}add} & Exact signed exponent homomorphism $\zeta^{a+b} = \zeta^a \cdot \zeta^b$ over any \texttt{CommRingModel R} ($\zeta \cdot \zeta_{\mathrm{inv}} = 1$). \\
+\texttt{calibrated\ub{}slm\ub{}phasor\ub{}zero\ub{}carry\ub{}exact} & When $\zeta^M = 1$ ($M \ge 1$), carry-free $\hat{u} \bmod M$ reproduces $\zeta^{y - l}$ identically with zero carry bits. \\
+\texttt{clamped\ub{}carry\ub{}vs\ub{}zero\ub{}carry\ub{}boundary\ub{}bias} & On $2\pi$-SLMs ($M \ge 3$), $[0, M-1]$ clamping injects circular bias $l > 0$ ($1 \neq \zeta_{\mathrm{inv}}$), whereas $\hat{u} \bmod M$ has $0$ bias. \\
+\texttt{miscalibrated\ub{}slm\ub{}wrap\ub{}flip\ub{}phasor\ub{}fault} & When $\zeta^M \neq 1$, zero-carry wrap flips multiply $\psi$ by $\zeta^M$ ($\pm 1$ flip in $\mathrm{Cyclo8}$), cured by \texttt{carryResidual}. \\
+\texttt{raw\ub{}phase\ub{}smoothing\ub{}destructive\ub{}null\ub{}cyclo8} & Raw wrapped midpoint across $7 \to 1$ ($M=8$) lands at $4$ ($\zeta_8^4 = -1$), causing $1 + \zeta_8^4 = 0$ destructive null. \\
+\texttt{calibrated\ub{}farfield\ub{}dft\ub{}zero\ub{}carry\ub{}invariance} & Operator linearity of \texttt{dft1D} and exact equality of far-field spectra under carry-free $\hat{u} \bmod M$ when $\zeta^M = 1$. \\
+\texttt{fresnel\ub{}chirp\ub{}second\ub{}diff\ub{}and\ub{}nyquist\ub{}limit} & Quadratic Fresnel chirp $c_0 + c_1 x + \kappa x^2$ has constant 2nd diff $2\kappa$, vs.\ $+H \mapsto -H$ Nyquist slope aliasing. \\
+\texttt{binary\ub{}pi\ub{}grating\ub{}unwrap\ub{}ramp\ub{}aliasing} & Alternating $\{0, H\}$ binary $\pi$-grating ($M=2H$) aliases every edge to $-H$, creating runaway ramp $-H \cdot x$. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Oracle-Free \texorpdfstring{\texttt{.sgcg}}{.sgcg} v1 Codec, CGH Baselines, and 2D-FFT ASM Evaluator}
+\label{sec:cgh_codec}
+
+Figure~\ref{fig:cgh_pipeline} illustrates the Track~3 codec and physical diffraction evaluation pipeline in \texttt{rust/src/cgh\ub{}wavefield.rs}. Both \texttt{blind\ub{}unwrap\ub{}cgh\ub{}3d} and \texttt{encode\ub{}cgh} observe \emph{only} the validated \texttt{CghHologram} ($Y \in [0, M)^{T \times H \times W}$, general integer \texttt{modulus} $M \in [2, 65{,}536]$, and \texttt{slm\ub{}stroke\ub{}2pi\ub{}ratio} $\alpha \in (0, 10]$), while \texttt{decode\ub{}cgh(bytes: \&[u8])} reconstructs \texttt{CghHologram} strictly from untrusted bytes under \texttt{\#![forbid(unsafe\ub{}code)]}.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=5.2mm and 5.5mm,
+  box/.style={draw=primary, thick, rounded corners=3pt, fill=boxbg, align=center, font=\footnotesize, minimum height=9.5mm, inner sep=3.8pt},
+  decbox/.style={draw=accent, thick, rounded corners=3pt, fill=accent!6, align=center, font=\footnotesize, minimum height=9.5mm, inner sep=3.8pt},
+  asmbox/.style={draw=tealacc, thick, rounded corners=3pt, fill=tealacc!8, align=center, font=\footnotesize, minimum height=9.5mm, inner sep=3.8pt},
+  wire/.style={draw=black!75, thick, rounded corners=3pt, fill=gray!12, align=center, font=\footnotesize\bfseries, minimum height=9.5mm, inner sep=4.2pt},
+  arr/.style={-{Latex[length=2.2mm,width=1.6mm]}, thick, color=primary},
+  decarr/.style={-{Latex[length=2.2mm,width=1.6mm]}, thick, color=accent},
+  asmarr/.style={-{Latex[length=2.2mm,width=1.6mm]}, thick, color=tealacc}
+]
+  \node[box] (in) {Wrapped CGH $Y$\\$T \times H \times W \in [0, M)$\\Stroke Ratio $\alpha$};
+  \node[box, right=of in] (unw) {Blind 3D Neumann\\DCT-Poisson Unwrap\\Zero-Mean Sheet $K_{\mathrm{est}}$};
+  \node[box, right=of unw] (spec) {3D Spectral Layer ($Z$)\\\texttt{Dct3D} (\texttt{i16}/\texttt{i32}) or\\MGS \texttt{Tucker3D} + \texttt{zstd}};
+  \node[box, below=of spec] (carry) {SLM Carry Policy ($G$)\\$\alpha=1$: \texttt{Phasor0} ($G=\emptyset$)\\$\alpha\neq 1$: \texttt{StrokeCarry} $\delta_k$};
+  \node[wire, left=of carry] (pkt) {52-Byte \texttt{.sgcg} v1\\$M, \alpha,$ CRC32\\$+ Z + G$ (\texttt{\&[u8]})};
+  \node[decbox, left=of pkt] (dec) {Isolated \texttt{decode\ub{}cgh}\\MAC \& Bomb Guards\\$\hat{u}\bmod M$ or Carry};
+  \node[asmbox, below=4.5mm of pkt] (asm) {2D-FFT Angular Spectrum Method (\texttt{propagate\ub{}asm\ub{}2d})\\$\psi_\alpha(\hat{Y}) \xrightarrow{\;\mathcal{F}_{2\mathrm{D}}^{-1}[H_z(f_x,f_y)\mathcal{F}_{2\mathrm{D}}\psi_\alpha]\;} U_z$: Phsr, IntZ, Strehl};
+
+  \draw[arr] (in) -- (unw);
+  \draw[arr] (unw) -- (spec);
+  \draw[arr] (spec) -- node[right, font=\scriptsize, color=muted] {$\hat{U}$} (carry);
+  \draw[arr] (unw.south) |- ([yshift=2mm]carry.west) -- (carry.west);
+  \draw[arr] (spec.south west) -- (pkt.north east);
+  \draw[arr] (carry) -- (pkt);
+  \draw[decarr] (pkt) -- (dec);
+  \draw[asmarr] (dec.south) |- (asm.west);
+\end{tikzpicture}
+\caption{Oracle-free SATG-CGH architecture and 2D-FFT Angular Spectrum Method (ASM) diffraction evaluator.}
+\label{fig:cgh_pipeline}
+\end{figure}
+
+\subsection{General-Modulus 3D DCT-Poisson Unwrapping and Synchronized Tucker/DCT Layers}
+
+\begin{enumerate}
+  \item \textbf{General-Modulus Blind 3D Neumann DCT-Poisson Unwrapper (\texttt{blind\ub{}unwrap\ub{}cgh\ub{}3d}):} Unlike Track~1 (restricted to dyadic bit depths $M = 2^q$), \texttt{blind\ub{}unwrap\ub{}cgh\ub{}3d} evaluates principal wrapped finite differences $g_\nu = \mathrm{wrapDiff}(M, \Delta_\nu Y)$ along $(x, y, t)$ for \emph{any} integer LUT modulus $M \in [2, 65{,}536]$, solves the 3D homogeneous-Neumann discrete Poisson equation in $O(V \log V)$ via separable 3D DCT-II/III division by $\lambda_t + \lambda_r + \lambda_c$ ($V = T H W$), rounds onto the exact congruence coset $Y + M\mathbb{Z}$ via $k_{\mathrm{raw},i} = \lfloor (u_{\mathrm{cont},i} - y_i + \lfloor M/2\rfloor)/M \rfloor_{\mathrm{euclid}}$, and shifts the global integer sheet $k_{\mathrm{est},i} = k_{\mathrm{raw},i} - \mathrm{round}(\bar{u}/M)$ so $u_{\mathrm{est},i} = y_i + M k_{\mathrm{est},i}$ is centered near zero mean without altering any coset representative.
+  \item \textbf{Decoder-Matched 3-Way \texttt{Tucker3D} and \texttt{Dct3D} Spectral Layers:} The mode \texttt{Dct3D\{kt, kh, kw\}} retains the lowest $k_t \times k_h \times k_w$ 3D DCT-II coefficients quantized by $\Delta_{\mathrm{quant}}$ (auto-packing into 16-bit \texttt{i16} when in $[-32768, 32767]$ via \texttt{FLAG\ub{}CGH\ub{}DCT\ub{}I16}). The mode \texttt{Tucker3D\{rt, rh, rw\}} subtracts the global integer mean $\bar{u}$, extracts top eigenvectors of the three mode Gram matrices ($T\times T$, $H\times H$, $W\times W$), quantizes factor matrices to 15-bit fixed-point \texttt{i16} ($\text{scale} = 32767$), and runs deterministic modified Gram-Schmidt (\texttt{orthonormalize\ub{}factor\ub{}rows}) \emph{identically on both encoder and decoder} before projecting the core tensor $G_{\mathrm{core}} \in \mathbb{Z}^{r_t \times r_h \times r_w}$, preventing high-dynamic-range factor quantization drift across 16+ Fresnel sheets.
+\end{enumerate}
+
+\subsection{52-Byte \texttt{.sgcg} v1 Wire Format, Four CGH Baselines, and 2D-FFT ASM Propagation}
+
+Table~\ref{tab:sgcg_wire} specifies the 52-byte \texttt{.sgcg} v1 header (every byte included in $\mathrm{bpp} = 8 \cdot \mathrm{Bytes} / (T H W)$). Before \texttt{zstd} decompression, \texttt{decode\ub{}cgh} verifies IEEE CRC32, rejects mutually exclusive flags (\texttt{is\ub{}tucker \&\& dct\ub{}i16}) and non-zero $g_{\mathrm{len}}$ when \texttt{carry\ub{}bits != CGH\ub{}CARRY\ub{}CALIBRATED\ub{}STROKE}, enforces \texttt{validate\ub{}tucker\ub{}complexity} ($\mathrm{MACs} \le 268{,}435{,}456$, $V \le 16{,}777{,}216$), and bounds \texttt{zstd} output via \texttt{Read::take}.
+
+\begin{table}[!htbp]
+\centering
+\caption{The 52-byte \texttt{.sgcg} v1 wire header (\texttt{cgh\ub{}wavefield.rs}); all 52 bytes are counted in \texttt{bpp}.}
+\label{tab:sgcg_wire}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}l l l >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Offset} & \textbf{Type} & \textbf{Field} & \textbf{Validation \& Wire Semantics} \\
+\midrule
+\texttt{0..4} & \texttt{[u8; 4]} & \texttt{magic} & Exact ASCII \texttt{"SGCG"} (\texttt{CREI}/\texttt{CWBD}/\texttt{CDPC}: 40B; \texttt{CPNG}: 32B) \\
+\texttt{4..6} & \texttt{u8, u8} & \texttt{ver, flags} & \texttt{0x01}; bits \texttt{0..1} carry (\texttt{0}: Phasor0, \texttt{1}: StrokeG, \texttt{2}: Raw), bit \texttt{2} Tucker, bit \texttt{3} \texttt{i16} \\
+\texttt{6..8} & \texttt{u16} LE & \texttt{reserved} & Must be \texttt{0} (non-zero rejected with \texttt{InvalidFlags}) \\
+\texttt{8..20} & \texttt{[u32; 3]} & \texttt{T, H, W} & $T \in [1, 4096]$, $H, W \in [1, 4096]$ with checked $T H W \le 16{,}777{,}216$ \\
+\texttt{20..24} & \texttt{i32} LE & \texttt{modulus} & General integer SLM period $M \in [2, 65{,}536]$ (dyadic or non-dyadic LUT) \\
+\texttt{24..28} & \texttt{f32} LE & \texttt{stroke\ub{}ratio} & Finite full-scale SLM $2\pi$-stroke ratio $\alpha \in (0.0, 10.0]$ \\
+\texttt{28..36} & \texttt{[u16;4]} & \texttt{p0..p2, res2} & $(k_t, k_h, k_w)$ or $(r_t, r_h, r_w)$; bytes \texttt{34..36} \texttt{reserved2 == 0} \\
+\texttt{36..40} & \texttt{f32} LE & \texttt{quant\ub{}step} & Finite positive quantizer step $\Delta_{\mathrm{quant}} \in (0.0, 10^7]$ \\
+\texttt{40..48} & \texttt{[u32; 2]} & \texttt{z\ub{}len, g\ub{}len} & Compressed spectral \& carry lengths ($g_{\mathrm{len}} = 0$ required if carry mode $\neq 1$) \\
+\texttt{48..52} & \texttt{u32} LE & \texttt{crc32} & IEEE CRC32 over header bytes \texttt{0..48} concatenated with \texttt{z\ub{}slice} and \texttt{g\ub{}slice} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Four Unhandicapped Round-Trip CGH Baselines (\texttt{cgh\ub{}baselines.rs}).}
+All baselines serialize genuine self-contained headers (with $T, H, W, M, \alpha$, CRC32) at shared \texttt{zstd} level~3 and decode strictly from \texttt{\&[u8]}:
+\begin{enumerate}
+  \item \textbf{\texttt{CartesianReIm-BDCT3D} (40B \texttt{CREI}):} Maps nominal circular phase $\theta = 2\pi y / M$ onto 2-channel 14-bit fixed-point $(16384\cos\theta, 16384\sin\theta)$, compresses both volumes via $\min(8,T) \times 8 \times 8$ 3D Block-DCT with subband plane grouping and inter-block DC DPCM~\cite{blinder2019holographic}, and recovers $\hat{y} = \mathrm{round}\bigl(\mathrm{atan2}(\widehat{\mathrm{Im}}, \widehat{\mathrm{Re}})\cdot M/(2\pi)\bigr) \bmod_{\mathrm{euclid}} M$. Because $(\cos\theta, \sin\theta)$ is $2\pi$-periodic in $y \in [0, M)$, it is immune to $2\pi$ branch cuts and topological phase vortices at $\alpha = 1$, though boundary wrap flips $\hat{y}: 0 \leftrightarrow M-1$ still trigger $\alpha \neq 1$ stroke jumps on dispersive SLMs.
+  \item \textbf{\texttt{WrappedPhase-BDCT3D} (40B \texttt{CWBD}):} Direct $\min(8,T) \times 8 \times 8$ 3D Block-DCT on raw wrapped commands $Y \in [0, M)$ with subband grouping, DC DPCM, and $[0, M-1]$ clamping.
+  \item \textbf{\texttt{CircularMicDPCM-3D} (40B \texttt{CDPC}):} Closed-loop 3D spatiotemporal circular-predictor DPCM ($\hat{y}^{\mathrm{pred}} = y_{t-1}$ for $t > 0$, or circular 2D planar predictor $\bigl(\mathrm{left} + \mathrm{wrapDiff}(M, \mathrm{up} - \mathrm{upLeft})\bigr) \bmod_{\mathrm{euclid}} M$ at $t = 0$) quantizing $\mathrm{wrapDiff}(M, y - \hat{y}^{\mathrm{pred}})$ with step $q_{\mathrm{step}} \ge 1$ ($100\%$ bit-exact lossless at $q_{\mathrm{step}} = 1$).
+  \item \textbf{\texttt{FramePngLuma} (32B \texttt{CPNG}):} Lossless adaptive-filtered Grayscale PNG per frame (8-bit for $M \le 256$; 16-bit big-endian for $256 < M \le 65{,}536$).
+\end{enumerate}
+
+\paragraph{Exact 2D-FFT Angular Spectrum Method (ASM) Diffraction Metrics (\texttt{propagate\ub{}asm\ub{}2d}).}
+Given pixel pitch $\Delta p$, optical wavelength $\lambda$, and propagation distance $z$, each frame's SLM complex wavefield $U_0(r,c) = \psi_\alpha(Y_{t,r,c})$ is propagated via exact Helmholtz transfer in the 2D discrete Fourier domain $(f_x, f_y) = \bigl(\frac{k_x}{W\Delta p}, \frac{k_y}{H\Delta p}\bigr)$ ($k_x \in [-\lfloor W/2\rfloor, \lceil W/2\rceil - 1]$, and similarly for $k_y$)~\cite{goodman2017fourier}:
+\begin{equation}
+  U_z = \mathcal{F}_{2\mathrm{D}}^{-1}\!\bigl[H_z(f_x, f_y)\,\mathcal{F}_{2\mathrm{D}}[U_0]\bigr], \quad
+  H_z(f_x, f_y) =
+  \begin{cases}
+    \exp\!\Bigl(i 2\pi z \sqrt{\lambda^{-2} - f_x^2 - f_y^2}\Bigr), & f_x^2 + f_y^2 \le \lambda^{-2}, \\
+    \exp\!\Bigl(-2\pi |z| \sqrt{f_x^2 + f_y^2 - \lambda^{-2}}\Bigr), & f_x^2 + f_y^2 > \lambda^{-2}.
+  \end{cases}
+\end{equation}
+We evaluate five metrics between reference $Y$ and decoded $\hat{Y}$: (i) SLM complex phasor PSNR $\mathrm{Phsr(dB)} = 10\log_{10}\!\bigl(1 / \mathrm{MSE}(|\psi_\alpha(\hat{Y}) - \psi_\alpha(Y)|^2)\bigr)$; (ii) focal-plane intensity PSNR $\mathrm{IntZ(dB)} = 10\log_{10}\!\bigl(I_{\max}^2 / \mathrm{MSE}(|\hat{I}_z - I_z|^2)\bigr)$ where $I_z = |U_z|^2$; (iii) frame-averaged coherent Strehl ratio $\mathrm{Strehl} = \frac{1}{T}\sum_{t=0}^{T-1} \frac{|\langle U_{z,t}, \hat{U}_{z,t}\rangle|^2}{\|U_{z,t}\|_2^2\,\|\hat{U}_{z,t}\|_2^2} \in [0,1]$ (satisfying Mar\'{e}chal's small-aberration relation $\mathrm{Strehl} \approx \exp(-\mathrm{MSE}_{\mathrm{phasor}})$); (iv) raw command-array PSNR $\mathrm{Arr(dB)}$ ($\mathrm{PEAK} = M - 1$); and (v) command wrap-flip rate $\mathrm{Flip\%}$ ($|\hat{y} - y| \ge \lfloor M/2\rfloor$).
+
+\begin{table}[!htbp]
+\centering
+\caption{Track~3 destructive mutation testing: $6/6$ Lean~4 mutants and $6/6$ Rust mutants killed ($25/25$ Lean and $19/19$ Rust cumulative mutants killed across Tracks~1--3).}
+\label{tab:cgh_mutants}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}l l >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Mutant ID} & \textbf{Layer / Class} & \textbf{Injected Fault \& Verified Kill Mechanism} \\
+\midrule
+\texttt{L\ub{}CGH1}, \texttt{L\ub{}CGH2} & Lean Phasor \& $2\pi$ & Dropping $\zeta \cdot \zeta_{\mathrm{inv}} = 1$ in \texttt{zpowUnit\ub{}add}; dropping $\zeta^M = 1$ in \texttt{calibrated\ub{}slm\ub{}phasor\ub{}zero\ub{}carry\ub{}exact}: both rejected by \texttt{lake env lean}. \\
+\texttt{L\ub{}CGH3}, \texttt{L\ub{}CGH4} & Lean Clamp \& Stroke & Claiming clamped carry has $0$ boundary bias in \texttt{clamped\ub{}carry\ub{}vs\ub{}zero\ub{}carry\ub{}boundary\ub{}bias}; claiming zero-carry is exact when $\zeta^M \neq 1$: both rejected. \\
+\texttt{L\ub{}CGH5}, \texttt{L\ub{}CGH6} & Lean Chirp \& Grating & Perturbing Fresnel 2nd difference $2\kappa \to \kappa$; claiming binary $\pi$-grating unwraps to $0$ instead of $-H\cdot x$: both rejected. \\
+\addlinespace[2pt]
+\texttt{M\ub{}CGH1}, \texttt{M\ub{}CGH2} & Rust Euclid Div/Mod & Replacing \texttt{div\ub{}euclid} with \texttt{/} in carry extraction; replacing \texttt{rem\ub{}euclid} with \texttt{\%} in \texttt{CGH\ub{}CARRY\ub{}PHASOR\ub{}ZERO}: killed by negative-sheet Fresnel tests. \\
+\texttt{M\ub{}CGH3}, \texttt{M\ub{}CGH4} & Rust Validate \& Bomb & Removing \texttt{cgh.validate()} at \texttt{encode\ub{}cgh} entry; removing \texttt{Read::take} cap in \texttt{zstd} carry decoder: killed by struct-literal \& bomb security tests. \\
+\texttt{M\ub{}CGH5}, \texttt{M\ub{}CGH6} & Rust MAC DoS \& CRC & Removing pre-decompression \texttt{validate\ub{}tucker\ub{}complexity}; bypassing CRC32 verification: killed by forged high-rank Tucker header \& 1-bit flip tests. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Single-Threaded \texorpdfstring{\texttt{--release}}{--release} Empirical Evaluation}
+\label{sec:cgh_eval}
+
+All benchmarks ran single-threaded on Apple Silicon (\texttt{aarch64-apple-darwin}, \texttt{rustc 1.101.0 --release}, shared \texttt{zstd} level~3, median of three timed runs after warm-up) via \texttt{cargo run --release --offline --bin evaluate\ub{}cgh}.
+
+\begin{figure}[!htbp]
+\centering
+\begin{subfigure}[t]{0.48\linewidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.90\linewidth,
+  height=5.0cm,
+  xmode=log,
+  xlabel={Bitrate (bpp, log scale; all headers included)},
+  ylabel={ASM Focal PSNR (dB)},
+  xmin=0.05, xmax=20.0,
+  ymin=48, ymax=78,
+  grid=major,
+  grid style={gray!25},
+  tick label style={font=\scriptsize},
+  label style={font=\footnotesize},
+  title style={font=\scriptsize\bfseries, align=center},
+  title={Calibrated $2\pi$ Varifocal Fresnel Hologram (\texttt{CGH-1})\\($16\times 128\times 128$, $M=4096$, $\alpha=1.0$, $z=50\text{ mm}$)},
+  legend style={font=\tiny, at={(0.03,0.04)}, anchor=south west, fill=white, fill opacity=0.9, draw=gray!50}
+]
+  \addplot[color=primary, very thick, mark=*, mark size=2.2pt] coordinates {
+    (0.0704, 71.20)
+    (0.1630, 67.36)
+  };
+  \addlegendentry{SATG-CGH (Phasor 0-Carry)}
+
+  \addplot[color=tealacc, only marks, mark=triangle*, mark size=2.6pt] coordinates {
+    (2.6497, 62.85)
+  };
+  \addlegendentry{CircularMicDPCM-3D (q=16)}
+
+  \addplot[color=purple!80!black, only marks, mark=pentagon*, mark size=2.5pt] coordinates {
+    (8.2656, 53.40)
+  };
+  \addlegendentry{WrappedPhase-BDCT3D (q=48)}
+
+  \addplot[color=accent, very thick, mark=square*, mark size=2.0pt] coordinates {
+    (11.5182, 68.70)
+    (14.9607, 76.50)
+  };
+  \addlegendentry{CartesianReIm-BDCT3D (q=220,80)}
+\end{axis}
+\end{tikzpicture}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.48\linewidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.90\linewidth,
+  height=5.0cm,
+  ybar,
+  bar width=9.5pt,
+  enlarge x limits=0.18,
+  symbolic x coords={CGH1-0G,CGH1-G,CGH2-0G,CGH2-G},
+  xtick=data,
+  xticklabels={{$\alpha{=}1$\\0-Carry},{$\alpha{=}1$\\StrokeG},{$\alpha{=}0.84$\\0-Carry!},{$\alpha{=}0.84$\\StrokeG}},
+  xticklabel style={font=\scriptsize, align=center},
+  ylabel={PSNR (dB)},
+  ymin=25, ymax=88,
+  grid=major,
+  grid style={gray!25},
+  tick label style={font=\scriptsize},
+  label style={font=\footnotesize},
+  title style={font=\scriptsize\bfseries, align=center},
+  title={Calibrated ($\alpha=1$) vs.\ Dispersive ($\alpha=532/633$)\\Carry Dichotomy (\texttt{SATG-CGH Tucker3D})},
+  legend style={font=\tiny, at={(0.03,0.96)}, anchor=north west, fill=white, fill opacity=0.9, draw=gray!50}
+]
+  \addplot[fill=primary!80, draw=primary] coordinates {
+    (CGH1-0G, 67.36)
+    (CGH1-G, 67.36)
+    (CGH2-0G, 52.09)
+    (CGH2-G, 66.35)
+  };
+  \addlegendentry{ASM Focal IntZ (dB)}
+
+  \addplot[fill=accent!75, draw=accent] coordinates {
+    (CGH1-0G, 32.82)
+    (CGH1-G, 64.17)
+    (CGH2-0G, 33.14)
+    (CGH2-G, 62.32)
+  };
+  \addlegendentry{Command Array Arr (dB)}
+\end{axis}
+\end{tikzpicture}
+\end{subfigure}
+\caption{\emph{Left:} On calibrated $2\pi$ Fresnel holograms (\texttt{CGH-1}), \texttt{SATG-CGH} reaches $67.36\text{--}71.20\text{ dB}$ ASM focal PSNR at $0.0704\text{--}0.1630\text{ bpp}$ ($70.7\times\text{--}163.6\times$ lower bitrate than \texttt{CartesianReIm-BDCT3D} at $68.70\text{ dB}$; non-unwrapped \texttt{RawNoUnwrap} collapses off-chart to $20.22\text{ dB}$). \emph{Right:} Verification of Theorems~\ref{thm:cgh_calibrated}--\ref{thm:cgh_dispersive}: at $\alpha=1$, \texttt{PhasorZeroCarry} matches \texttt{CalibratedStrokeCarry} in optical focal PSNR ($67.36\text{ dB}$ vs.\ $67.36\text{ dB}$), whereas under wavelength dispersion ($\alpha=532/633$), \texttt{CalibratedStrokeCarry} ($+0.0104\text{ bpp}$) recovers $+14.26\text{ dB}$ focal PSNR lost to dispersive wrap tears.}
+\label{fig:cgh_rd}
+\end{figure}
+
+\subsection{Winning Smooth-Wavefront Regimes (\texorpdfstring{\texttt{CGH-1}}{CGH-1} and \texorpdfstring{\texttt{CGH-2}}{CGH-2}) and Speed Trade-Offs}
+
+\paragraph{Calibrated $2\pi$ 12-Bit Varifocal \& Beam-Steering Fresnel Hologram (\texttt{CGH-1}, Table~\ref{tab:cgh1}).}
+\texttt{CGH-1} models a $16 \times 128 \times 128$ ($262{,}144$-pixel) 12-bit LCoS sequence ($M = 4096$, $\alpha = 1.0000$, $\lambda = 532\text{ nm}$, $\Delta p = 8\text{ }\mu\text{m}$, ASM focal plane $z = 50\text{ mm}$) combining time-varying astigmatic Fresnel zoom lenses, 3D beam-steering tilts, cubic coma aberration, piston drift, and $\sigma = 1.5$-tick Gaussian phase micro-roughness across $\sim 16.5$ wrap sheets ($\max|\Delta u| = 0.34 M < 0.5 M$).
+\begin{itemize}
+  \item \textbf{Zero-Carry Optical Invariance vs.\ Non-Unwrapped Destructive Collapse:} Confirming Theorem~\ref{thm:cgh_nogo}(1), non-unwrapped \texttt{RawNoUnwrap (Tucker3D!)} collapses to $\mathrm{Phsr} = 0.14\text{ dB}$, $\mathrm{IntZ} = 20.22\text{ dB}$, and $\mathrm{Strehl} = 0.27288$. Conversely, confirming Theorem~\ref{thm:cgh_calibrated}, \texttt{SATG-CGH Tucker3D (Phasor 0-Carry)} ($0.1630\text{ bpp}$, $5{,}342\text{ B}$, \textbf{0 carry bytes}) achieves the \emph{exact same} focal intensity PSNR ($67.36\text{ dB}$) and Strehl ($0.99998$) as \texttt{StrokeCarry G} ($0.1745\text{ bpp}$, $5{,}717\text{ B}$), even though $0.052\%$ of boundary commands wrap across $0 \leftrightarrow 4095$ ($\mathrm{Arr} = 32.82\text{ dB}$ vs.\ $64.17\text{ dB}$).
+  \item \textbf{Bitrate Compression vs.\ Encode Latency Trade-Off:} Confirming Theorem~\ref{thm:cgh_nogo}(2), unwrapped quadratic/cubic wavefronts concentrate tightly in global spectral modes: \texttt{SATG-CGH Dct3D-Full (Phasor 0-G)} reaches \textbf{0.0704~bpp} ($2{,}308\text{ B}$, $\mathrm{Phsr} = 51.75\text{ dB}$, $\mathrm{IntZ} = 71.20\text{ dB}$, $\mathrm{Strehl} = 0.99999$)---\textbf{163.6$\times$ fewer bits} (and $+2.50\text{ dB}$ higher focal PSNR) than two-channel \texttt{CartesianReIm-BDCT3D (q=220)} ($11.5182\text{ bpp}$, $68.70\text{ dB}$, which exceeds even lossless \texttt{CircularMicDPCM-3D q=1} at $9.3488\text{ bpp}$ because high-frequency $\cos/\sin$ chirps double channel count across $8\times 8\times 8$ blocks), and \textbf{37.6$\times$ fewer bits} (at $+8.35\text{ dB}$ higher focal PSNR) than lossy \texttt{CircularMicDPCM-3D (q=16)} ($2.6497\text{ bpp}$, $62.85\text{ dB}$). At the same time, \texttt{CircularMicDPCM-3D} encodes \textbf{15.7$\times$--45.2$\times$ faster} ($2.00\text{ ms}$ vs.\ $31.36\text{ ms}$ for \texttt{Dct3D-Full} and $89.35\text{--}90.37\text{ ms}$ for \texttt{Tucker3D}), while \texttt{Tucker3D} decodes in $1.38\text{ ms}$ ($5.7\times$ faster than \texttt{CartesianReIm-BDCT3D}'s $7.84\text{ ms}$).
+\end{itemize}
+
+\begin{table}[!htbp]
+\centering
+\caption{Dataset \texttt{CGH-1}: Calibrated $2\pi$ 12-bit varifocal \& beam-steering Fresnel hologram ($16 \times 128 \times 128 = 262{,}144\text{ px}$, $M=4096$, $\alpha=1.0000$, $\lambda=532\text{ nm}$, $\Delta p=8\text{ }\mu\text{m}$, ASM $z=50\text{ mm}$).}
+\label{tab:cgh1}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X r r r r r r r r@{}}
+\toprule
+\textbf{Codec / Operating Point} & \textbf{Bytes} & \textbf{bpp} & \textbf{Phsr(dB)} & \textbf{IntZ(dB)} & \textbf{Strehl} & \textbf{Arr(dB)} & \textbf{Flip\%} & \textbf{Enc/Dec(ms)} \\
+\midrule
+\texttt{SATG-CGH Tucker3D (Phasor 0-Carry)} & 5,342 & \textbf{0.1630} & 48.20 & 67.36 & 0.99998 & 32.82 & 0.052 & 89.35 / 1.38 \\
+\texttt{SATG-CGH Tucker3D (StrokeCarry G)} & 5,717 & 0.1745 & 48.21 & 67.36 & 0.99998 & \textbf{64.17} & \textbf{0.000} & 90.37 / 1.79 \\
+\texttt{SATG-CGH Dct3D-Full (Phasor 0-G)} & 2,308 & \textbf{0.0704} & \textbf{51.75} & \textbf{71.20} & \textbf{0.99999} & 34.60 & 0.035 & 31.36 / 7.34 \\
+\texttt{SATG-CGH RawNoUnwrap (Tucker3D!)} & 6,699 & 0.2044 & 0.14 & 20.22 & 0.27288 & 13.90 & 2.776 & 74.59 / 1.34 \\
+\texttt{CartesianReIm-BDCT3D (q=220)} & 377,430 & 11.5182 & 48.87 & 68.70 & 0.99999 & 33.18 & 0.048 & 9.47 / 7.84 \\
+\texttt{CartesianReIm-BDCT3D (q=80)} & 490,233 & 14.9607 & 56.64 & 76.50 & 1.00000 & 37.03 & 0.020 & 9.89 / 7.65 \\
+\texttt{WrappedPhase-BDCT3D (q=48)} & 270,848 & 8.2656 & 33.54 & 53.40 & 0.99956 & 49.50 & 0.000 & 4.47 / 2.89 \\
+\texttt{CircularMicDPCM-3D (q=16)} & 86,824 & 2.6497 & 42.98 & 62.85 & 0.99995 & 27.73 & 0.169 & \textbf{2.00 / 0.68} \\
+\texttt{CircularMicDPCM-3D (q=1 Lossless)} & 306,342 & 9.3488 & $\infty$ & $\infty$ & 1.00000 & $\infty$ & 0.000 & 2.96 / 1.02 \\
+\texttt{FramePngLuma-16bit (Lossless)} & 394,656 & 12.0439 & $\infty$ & $\infty$ & 1.00000 & $\infty$ & 0.000 & 8.28 / 1.95 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Dispersive Wavelength-Mismatched Non-Dyadic LUT Hologram (\texttt{CGH-2}, Table~\ref{tab:cgh2}).}
+\texttt{CGH-2} drives a non-dyadic $M = 1000$ voltage LUT calibrated for $532\text{ nm}$ under $633\text{ nm}$ red laser illumination ($\alpha = 532/633 \approx 0.840442$, $16 \times 128 \times 128$, ASM $z = 50\text{ mm}$). Confirming Theorem~\ref{thm:cgh_dispersive}, omitting carries in \texttt{SATG-CGH Tucker3D (Phasor 0-G!)} leaves $0.048\%$ wrap-flipped pixels whose $\pm 2\pi(0.840442)$ stroke tears slash $\mathrm{Phsr}$ from $47.87\text{ dB}$ to $33.29\text{ dB}$ ($-14.58\text{ dB}$) and ASM focal intensity $\mathrm{IntZ}$ from $66.35\text{ dB}$ to $52.09\text{ dB}$ ($-14.26\text{ dB}$). Transmitting the sparse carry stream in \texttt{CalibratedStrokeCarry} costs just $+338\text{ B}$ ($+0.0104\text{ bpp}$), eliminating all wrap flips ($0.000\%$) and outperforming both \texttt{CartesianReIm-BDCT3D (q=120)} ($13.6366\text{ bpp}$, $58.31\text{ dB}$) and \texttt{CircularMicDPCM-3D (q=4)} ($2.5780\text{ bpp}$, $48.23\text{ dB}$), both of which suffer residual dispersive wrap flips ($0.012\%$ and $0.121\%$) because they wrap modulo $M$ without sheet carries.
+
+\begin{table}[!htbp]
+\centering
+\caption{Dataset \texttt{CGH-2}: Dispersive wavelength-mismatched non-dyadic LUT hologram ($16 \times 128 \times 128 = 262{,}144\text{ px}$, $M=1000$ LUT @ $532\text{ nm}$ driven at $\lambda=633\text{ nm}$, $\alpha=0.840442$, ASM $z=50\text{ mm}$).}
+\label{tab:cgh2}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X r r r r r r r r@{}}
+\toprule
+\textbf{Codec / Operating Point} & \textbf{Bytes} & \textbf{bpp} & \textbf{Phsr(dB)} & \textbf{IntZ(dB)} & \textbf{Strehl} & \textbf{Arr(dB)} & \textbf{Flip\%} & \textbf{Enc/Dec(ms)} \\
+\midrule
+\texttt{SATG-CGH Tucker3D (StrokeCarry G)} & 4,478 & \textbf{0.1367} & 47.87 & 66.35 & 0.99998 & \textbf{62.32} & \textbf{0.000} & 91.55 / 1.59 \\
+\texttt{SATG-CGH Tucker3D (Phasor 0-G!)} & 4,140 & 0.1263 & 33.29 & 52.09 & 0.99953 & 33.14 & 0.048 & 91.53 / 1.19 \\
+\texttt{SATG-CGH Dct3D-Full (StrokeCarry)} & 2,022 & \textbf{0.0617} & \textbf{50.07} & \textbf{68.71} & \textbf{0.99999} & \textbf{64.52} & \textbf{0.000} & 31.92 / 7.78 \\
+\texttt{CartesianReIm-BDCT3D (q=120)} & 446,845 & 13.6366 & 39.43 & 58.31 & 0.99989 & 39.27 & 0.012 & 9.65 / 7.50 \\
+\texttt{CircularMicDPCM-3D (q=4)} & 84,476 & 2.5780 & 29.33 & 48.23 & 0.99883 & 29.18 & 0.121 & \textbf{1.95 / 0.67} \\
+\texttt{CircularMicDPCM-3D (q=1 Lossless)} & 170,667 & 5.2083 & $\infty$ & $\infty$ & 1.00000 & $\infty$ & 0.000 & 2.42 / 0.95 \\
+\texttt{FramePngLuma-16bit (Lossless)} & 292,917 & 8.9391 & $\infty$ & $\infty$ & 1.00000 & $\infty$ & 0.000 & 9.62 / 1.71 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Negative Controls (\texorpdfstring{\texttt{CGH-3}}{CGH-3}, \texorpdfstring{\texttt{CGH-4}}{CGH-4}, \texorpdfstring{\texttt{CGH-5}}{CGH-5}): Where Baselines Strictly Win}
+
+Table~\ref{tab:cgh_neg} reports three negative controls that delineate the exact failure modes of SATG-CGH:
+\begin{enumerate}
+  \item \textbf{Gerchberg--Saxton Random-Diffuser Speckle Kinoforms (\texttt{CGH-3}, Topological Phase Vortices):} Synthesizing an $8 \times 128 \times 128$ ($M = 256$) phase-only hologram via 10 ASM iterations of Gerchberg--Saxton phase retrieval~\cite{gerchberg1972practical} from a random diffuser onto a translating ring-plus-cross target fills the SLM plane with non-conservative $2\pi$ optical phase vortices ($\oint \nabla\phi \cdot d\mathbf{l} = \pm 2\pi \neq 0$). Because homogeneous-Neumann DCT-Poisson unwrapping projects wrapped gradients onto conservative curl-free potentials, \texttt{SATG-CGH} fails ($\mathrm{Phsr} = -1.21\text{ dB}$ / $0.42\text{ dB}$, $\mathrm{Strehl} = 0.11558$ / $0.29835$). Here, branch-cut-free \texttt{CartesianReIm-BDCT3D (q=420)} achieves \textbf{42.29~dB phasor PSNR, 64.51~dB focal PSNR, and 0.99994 Strehl} (though at $17.2156\text{ bpp}$, exceeding lossless \texttt{CircularMicDPCM-3D q=1} at $7.5997\text{ bpp}$), while lossy \texttt{CircularMicDPCM-3D (q=8)} delivers genuine sub-lossless compression at \textbf{4.6237~bpp} with $46.47\text{ dB}$ focal PSNR and $0.99670$ Strehl in $0.86 / 0.36\text{ ms}$.
+  \item \textbf{Sub-Nyquist Binary $\pi$-Phase Dammann Gratings (\texttt{CGH-4}, $y \in \{0, M/2\}$):} Confirming Theorem~\ref{thm:cgh_nogo}(3), multi-period binary $\{0, 128\}$ Dammann gratings ($M = 256$, ASM $z = 30\text{ mm}$) hit the half-period Nyquist discontinuity at every edge, causing \texttt{SATG-CGH Dct3D} to collapse to $\mathrm{Strehl} = 0.60434$ ($25.586\%$ flips) and \texttt{Tucker3D} to bloat to $0.6814\text{ bpp}$. By contrast, closed-loop \texttt{CircularMicDPCM-3D (q=1)} compresses the binary grating \textbf{100\% losslessly at 0.0118~bpp} ($193\text{ B}$, $57.8\times$ smaller than \texttt{Tucker3D} and $2.0\times$ smaller than failed \texttt{Dct3D}) in $0.58 / 0.32\text{ ms}$, alongside lossless \texttt{FramePngLuma-8bit} at $0.0938\text{ bpp}$ ($1{,}536\text{ B}$).
+  \item \textbf{Weak-Phase Adaptive-Optics Zernike Screens (\texttt{CGH-5}, $K \equiv 0$):} When all SLM commands lie strictly inside $[1100, 2950]$ ($M = 4096$, zero $2\pi$ wraps), \texttt{PhasorZeroCarry}, \texttt{CalibratedStrokeCarry}, and \texttt{RawNoUnwrap} produce the \emph{exact same} $5{,}172\text{ B}$ ($0.1578\text{ bpp}$, $\mathrm{Phsr} = 54.24\text{ dB}$, $\mathrm{Strehl} = 1.00000$) output, so 3D unwrapping yields $0.00\text{ dB}$ quality gain while paying $1.24\times$ encode CPU overhead ($85.30\text{--}85.33\text{ ms}$ vs.\ $68.67\text{ ms}$).
+\end{enumerate}
+
+\begin{table}[!htbp]
+\centering
+\caption{Negative Controls \texttt{CGH-3}, \texttt{CGH-4}, and \texttt{CGH-5}: regimes where baselines win or unwrapping adds zero gain.}
+\label{tab:cgh_neg}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X r r r r r r r r@{}}
+\toprule
+\textbf{Dataset \& Codec Operating Point} & \textbf{Bytes} & \textbf{bpp} & \textbf{Phsr(dB)} & \textbf{IntZ(dB)} & \textbf{Strehl} & \textbf{Arr(dB)} & \textbf{Flip\%} & \textbf{Enc/Dec(ms)} \\
+\midrule
+CGH-3: \texttt{SATG-CGH Tucker3D (rt=8,rh=48)} & 39,924 & 2.4368 & -1.21 & 16.55 & 0.11558 & 8.86 & 17.776 & 80.02 / 3.28 \\
+CGH-3: \texttt{SATG-CGH Dct3D (kt=8,kh=96,q=32)} & 44,664 & 2.7261 & 0.42 & 18.13 & 0.29835 & 9.63 & 13.762 & 15.66 / 3.77 \\
+CGH-3: \texttt{CartesianReIm-BDCT3D (q=420)} [WIN] & 282,060 & 17.2156 & \textbf{42.29} & \textbf{64.51} & \textbf{0.99994} & \textbf{35.03} & 0.031 & 5.87 / 5.24 \\
+CGH-3: \texttt{CircularMicDPCM-3D (q=8)} [WIN] & \textbf{75,754} & \textbf{4.6237} & 24.81 & 46.47 & 0.99670 & 18.59 & 1.389 & \textbf{0.86 / 0.36} \\
+CGH-3: \texttt{CircularMicDPCM-3D (q=1 Lossless)} & 124,514 & 7.5997 & $\infty$ & $\infty$ & 1.00000 & $\infty$ & 0.000 & 0.66 / 0.38 \\
+CGH-3: \texttt{FramePngLuma-8bit (Lossless)} & 132,704 & 8.0996 & $\infty$ & $\infty$ & 1.00000 & $\infty$ & 0.000 & 1.44 / 0.14 \\
+\midrule
+CGH-4: \texttt{SATG-CGH Tucker3D (Aliased!)} & 11,164 & 0.6814 & 36.94 & 54.29 & 0.99980 & 10.74 & 8.435 & 67.73 / 1.55 \\
+CGH-4: \texttt{SATG-CGH Dct3D (kh=64, Aliased!)} & 384 & 0.0234 & 3.51 & 19.54 & 0.60434 & 6.57 & 25.586 & 15.28 / 3.67 \\
+CGH-4: \texttt{CircularMicDPCM-3D (q=1)} [WIN] & \textbf{193} & \textbf{0.0118} & $\infty$ & $\infty$ & \textbf{1.00000} & $\infty$ & \textbf{0.000} & 0.58 / 0.32 \\
+CGH-4: \texttt{FramePngLuma-8bit (Lossless)} [WIN] & 1,536 & 0.0938 & $\infty$ & $\infty$ & \textbf{1.00000} & $\infty$ & \textbf{0.000} & \textbf{0.56 / 0.25} \\
+\midrule
+CGH-5 ($K=0$): \texttt{SATG-CGH Tucker3D (Phasor 0)} & 5,172 & 0.1578 & 54.24 & 54.45 & 1.00000 & 70.20 & 0.000 & 85.30 / 1.37 \\
+CGH-5 ($K=0$): \texttt{SATG-CGH Tucker3D (StrokeG)} & 5,172 & 0.1578 & 54.24 & 54.45 & 1.00000 & 70.20 & 0.000 & 85.33 / 1.72 \\
+CGH-5 ($K=0$): \texttt{SATG-CGH RawNoUnwrap} [FASTER] & 5,172 & 0.1578 & 54.24 & 54.45 & 1.00000 & 70.20 & 0.000 & \textbf{68.67 / 1.34} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Conclusion and Holographic Codec Selection Guidelines}
+
+Formalizing unit-root SLM phasors and discrete diffraction in Lean~4 completes a three-domain mathematical portrait of Spectral Arithmetic Tensor Geometry across 52 audited theorems. For curl-free, sub-Nyquist optical wavefronts (Fresnel varifocal lenses, beam steering, Zernike aberration compensation, and smooth holographic stereograms), blind 3D DCT-Poisson unwrapping paired with global \texttt{Dct3D} or MGS-synchronized \texttt{Tucker3D} reduces bitrates by $37.6\times\text{--}221.0\times$ relative to circular 3D DPCM and two-channel Cartesian $(\cos,\sin)$ Block-DCT: using zero carry bytes (\texttt{PhasorZeroCarry}) on $2\pi$-calibrated SLMs ($\alpha = 1$), and sparse Euclidean carries (\texttt{CalibratedStrokeCarry}) on dispersive or multi-wavelength SLMs ($\alpha \neq 1$). Conversely, practitioners requiring sub-$3\text{ ms}$ real-time encoding, bit-exact lossless fidelity, or compression of vortex-rich Gerchberg--Saxton diffuser kinoforms and binary $\pi$-phase Dammann gratings should deploy closed-loop \texttt{CircularMicDPCM-3D} (or \texttt{FramePngLuma}), and bypass phase unwrapping (\texttt{NoUnwrapRaw}) whenever weak-phase modulation stays within a single $2\pi$ sheet ($K \equiv 0$).
+
+\begin{thebibliography}{12}
+\small\raggedright
+\bibitem{openai2026euclidean}
+OpenAI.
+\newblock \emph{Euclidean Geometry in the Asymptotic Spectrum of Tensors}.
+\newblock Preprint, November 24, 2026.
+\newblock \url{https://github.com/openai/math/blob/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/README.md}
+
+\bibitem{openai2026atg}
+OpenAI.
+\newblock \emph{Arithmetic Tensor Geometry}.
+\newblock Preprint, December 11, 2026.
+\newblock \url{https://github.com/openai/math/blob/main/preprints/Arithmetic-tensor-geometry-December-11-2026/README.md}
+
+\bibitem{eto2026integers}
+T.~Eto.
+\newblock \emph{The Integers We Thought We Knew: Arithmetic Tensor Geometry through the Proofs of Alp\"{o}ge and OpenAI}.
+\newblock Hexagon Math Preprint \texttt{2612.04265v2}, December 2026.
+\newblock \url{https://hexagonmath.org/pdf/2612.04265v2}
+
+\bibitem{feng2026atg}
+P.~Feng.
+\newblock \emph{Arithmetic Tensor Geometry and the Cost of Sharing Information}.
+\newblock Preprint \texttt{arXiv:2612.21913v1}, December 14, 2026.
+\newblock \url{https://arxiv.org/html/2612.21913}
+
+\bibitem{bryant2026atg}
+D.~Bryant and P.~Tupper.
+\newblock \emph{Euclidean Tensor Geometry and Diversity Theory}.
+\newblock Preprint \texttt{arXiv:2612.34058v1}, December 21, 2026.
+\newblock \url{https://arxiv.org/abs/2612.34058}
+
+\bibitem{onishi2026track1}
+I.~Onishi.
+\newblock \emph{Spectral Arithmetic Tensor Geometry for 3D Space-Time Modular Phase Streams: Mechanized Dual-Metric Boundaries in Lean~4 and Zero-Bit Quotient-Carry Compression}.
+\newblock Companion Manuscript~I (\texttt{paper/satg\ub{}track1\ub{}paper.tex}), December 25, 2026.
+
+\bibitem{onishi2026track2}
+I.~Onishi.
+\newblock \emph{Spectral Arithmetic Tensor Geometry for Periodic-Boundary Molecular Dynamics Trajectories: Mechanized Quotient-Torus Zero-Carry Dichotomy in Lean~4 and Spatiotemporal Worldline Compression}.
+\newblock Companion Manuscript~II (\texttt{paper/satg\ub{}track2\ub{}md\ub{}paper.tex}), December 25, 2026.
+
+\bibitem{goodman2017fourier}
+J.~W. Goodman.
+\newblock \emph{Introduction to Fourier Optics}.
+\newblock 4th edition, W.~H. Freeman / Macmillan Learning, New York, 2017.
+
+\bibitem{lesem1969kinoform}
+L.~B. Lesem, P.~M. Hirsch, and J.~A. Jordan, Jr.
+\newblock The kinoform: A new wavefront reconstruction device.
+\newblock \emph{IBM Journal of Research and Development}, 13(2):150--155, 1969.
+\newblock \url{https://doi.org/10.1147/rd.132.0150}
+
+\bibitem{dammann1971multiple}
+H.~Dammann and K.~G\"{o}rtler.
+\newblock High-efficiency in-line multiple imaging by means of multiple phase holograms.
+\newblock \emph{Optics Communications}, 3(5):312--315, 1971.
+
+\bibitem{gerchberg1972practical}
+R.~W. Gerchberg and W.~O. Saxton.
+\newblock A practical algorithm for the determination of phase from image and diffraction plane pictures.
+\newblock \emph{Optik}, 35(2):237--246, 1972.
+
+\bibitem{blinder2019holographic}
+D.~Blinder, A.~Ahar, S.~Bettens, T.~Birnbaum, A.~Symeonidou, H.~Ottevaere, C.~Schretter, and P.~Schelkens.
+\newblock Signal processing challenges for digital holographic video display systems.
+\newblock \emph{Signal Processing: Image Communication}, 70:114--130, 2019.
+\newblock \url{https://cris.vub.be/ws/files/40443189/Blinder_SPIC_2019.pdf}
+\end{thebibliography}
+
+\end{document}

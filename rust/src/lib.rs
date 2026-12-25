@@ -13,6 +13,8 @@
 
 pub mod baselines;
 pub mod bitstream;
+pub mod cgh_baselines;
+pub mod cgh_wavefield;
 pub mod decompose;
 pub mod md_baselines;
 pub mod md_trajectory;

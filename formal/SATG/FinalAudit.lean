@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Spectral Arithmetic Tensor Geometry Project. All rights reserved.
- Kernel-level axiom audit for every main theorem in `SATG` (Unified Core + Track 1 + Track 2).
- Verifies that zero `sorryAx`, zero custom `axiom`, and zero `Lean.trustCompiler` are used.
+ Kernel-level axiom audit for every main theorem in `SATG` (Unified Core + Track 1 + Track 2 + Track 3).
+ Verifies that zero `sorryAx`, zero custom `axiom`, and zero `Lean.trustCompiler` are used across all 52 theorems.
 -/
 
 import SATG.Basic
@@ -9,6 +9,7 @@ import SATG.QuotientCarry
 import SATG.BitReversalDFT
 import SATG.ModularRank
 import SATG.PeriodicMD
+import SATG.WavefieldCGH
 
 #print axioms SATG.int_two_not_invertible
 #print axioms SATG.domain_collapse_of_two_invertible
@@ -54,3 +55,11 @@ import SATG.PeriodicMD
 #print axioms SATG.mic_pairwise_zero_carry_error_bound
 #print axioms SATG.raw_wrapped_midpoint_phantom_clash
 #print axioms SATG.domain_collapse_traj3d_of_two_invertible
+#print axioms SATG.zpowUnit_add
+#print axioms SATG.calibrated_slm_phasor_zero_carry_exact
+#print axioms SATG.clamped_carry_vs_zero_carry_boundary_bias
+#print axioms SATG.miscalibrated_slm_wrap_flip_phasor_fault
+#print axioms SATG.raw_phase_smoothing_destructive_null_cyclo8
+#print axioms SATG.calibrated_farfield_dft_zero_carry_invariance
+#print axioms SATG.fresnel_chirp_second_diff_and_nyquist_limit
+#print axioms SATG.binary_pi_grating_unwrap_ramp_aliasing
