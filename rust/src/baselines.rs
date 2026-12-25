@@ -84,6 +84,7 @@ pub fn encode_naive_unwrap_mod(
     spectral_mode: SpectralMode,
     quant_step: f32,
 ) -> Result<Vec<u8>, EncodeError> {
+    tensor.validate()?;
     if jump_exp_q == 0 || jump_exp_q > tensor.bit_depth {
         return Err(EncodeError::InvalidConfig("jump_exp_q out of range"));
     }
@@ -224,6 +225,7 @@ pub fn encode_pure_tucker3d(
     rw: u16,
     quant_step: f32,
 ) -> Result<Vec<u8>, EncodeError> {
+    tensor.validate()?;
     let cfg = EncodeConfig {
         jump_exp_q: tensor.bit_depth,
         quant_step,
@@ -330,6 +332,7 @@ fn block_transform_3d(
 /// 3D Block-DCT, uniform quantization (`quant_step`), subband-grouped `i32`/`i16` planes with
 /// inter-block DC DPCM, and single-threaded `zstd` (`SHARED_ZSTD_LEVEL = 3`).
 pub fn encode_block_dct3d(tensor: &Tensor3D, quant_step: f32) -> Result<Vec<u8>, EncodeError> {
+    tensor.validate()?;
     if !quant_step.is_finite() || quant_step <= 0.0 || quant_step > 1.0e7 {
         return Err(EncodeError::InvalidConfig("invalid quant_step"));
     }
@@ -548,6 +551,7 @@ const FPNG_MAGIC: [u8; 4] = *b"FPNG";
 /// Encodes each frame of `tensor` as a standard single-channel Grayscale PNG with adaptive
 /// filtering (`BitDepth::Eight` for 8-bit, `BitDepth::Sixteen` big-endian for 12/16-bit).
 pub fn encode_frame_png_luma(tensor: &Tensor3D) -> Result<Vec<u8>, EncodeError> {
+    tensor.validate()?;
     let plane_stride = tensor.height * tensor.width;
     let mut out = Vec::new();
     out.extend_from_slice(&FPNG_MAGIC);
@@ -675,6 +679,7 @@ const FJPG_MAGIC: [u8; 4] = *b"FJPG";
 /// Encodes an 8-bit `tensor` frame-by-frame using single-channel `jpeg_encoder::ColorType::Luma`.
 /// Returns `Err(EncodeError::UnsupportedBitDepth)` for 12/16-bit volumes (avoiding unfair bit-shift loss).
 pub fn encode_frame_jpeg_luma(tensor: &Tensor3D, quality: u8) -> Result<Vec<u8>, EncodeError> {
+    tensor.validate()?;
     if tensor.bit_depth != 8 {
         return Err(EncodeError::UnsupportedBitDepth(tensor.bit_depth));
     }
@@ -892,6 +897,7 @@ fn reconstruct_causal_delta(
 
 /// Lossless 3D spatiotemporal causal delta predictor + `zstd` (`SHARED_ZSTD_LEVEL = 3`).
 pub fn encode_delta_zstd(tensor: &Tensor3D) -> Result<Vec<u8>, EncodeError> {
+    tensor.validate()?;
     let raw = build_causal_delta_bytes(tensor);
     let comp = zstd_compress(&raw)?;
     let mut out = Vec::with_capacity(17 + comp.len());
@@ -924,6 +930,7 @@ pub fn decode_delta_zstd(bytes: &[u8]) -> Result<Tensor3D, DecodeError> {
 
 /// Lossless 3D spatiotemporal causal delta predictor + `flate2` (zlib default level).
 pub fn encode_delta_flate2(tensor: &Tensor3D) -> Result<Vec<u8>, EncodeError> {
+    tensor.validate()?;
     let raw = build_causal_delta_bytes(tensor);
     let mut enc = ZlibEncoder::new(Vec::new(), Compression::default());
     enc.write_all(&raw)

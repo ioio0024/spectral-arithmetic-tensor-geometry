@@ -208,6 +208,13 @@ pub fn validate_tucker_complexity(
     if frames == 0 || frames > 512 || height == 0 || height > 1024 || width == 0 || width > 1024 {
         return Err(DecodeError::InvalidSpectralParams);
     }
+    let total_voxels = frames
+        .checked_mul(height)
+        .and_then(|v| v.checked_mul(width))
+        .ok_or(DecodeError::InvalidSpectralParams)?;
+    if total_voxels > MAX_VOXELS {
+        return Err(DecodeError::InvalidSpectralParams);
+    }
     if rt == 0 || rt > frames || rh == 0 || rh > height || rw == 0 || rw > width {
         return Err(DecodeError::InvalidSpectralParams);
     }
@@ -312,11 +319,7 @@ pub fn symmetric_top_eigenvectors(mat: &[f64], n: usize, r: usize) -> Vec<f64> {
     }
 
     let mut order: Vec<usize> = (0..n).collect();
-    order.sort_by(|&i, &j| {
-        a[j * n + j]
-            .partial_cmp(&a[i * n + i])
-            .unwrap_or(std::cmp::Ordering::Equal)
-    });
+    order.sort_by(|&i, &j| a[j * n + j].total_cmp(&a[i * n + i]));
 
     // Output `r` basis vectors, each of length `n`, stored as `basis[u * n + idx]`.
     let mut basis = vec![0.0_f64; r * n];
@@ -454,7 +457,7 @@ pub fn encode_spectral_layer(
             let (qh, dqh) = quantize_factor(&basis_h);
             let (qw, dqw) = quantize_factor(&basis_w);
 
-            // Project volume onto dequantized bases in 3 separable contractions:
+            // Project volume onto orthonormal HOSVD bases in 3 separable contractions (reconstructed via dequantized factors):
             // Step A: contract width (T x H x W) -> (T x H x rw)
             let mut tmp_thw = vec![0.0_f64; frames * height * rw];
             for t in 0..frames {

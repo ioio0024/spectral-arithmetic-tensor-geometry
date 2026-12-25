@@ -63,6 +63,9 @@ pub fn reconstruct_voxel_with_carry_checked(
     modulus: i32,
     peak: i32,
 ) -> Result<i32, DecodeError> {
+    if modulus <= 0 || peak < 0 {
+        return Err(DecodeError::InvalidJumpExponent(0));
+    }
     let mod64 = modulus as i64;
     let k_pred = (uh as i64).div_euclid(mod64);
     let k_total = k_pred
@@ -278,6 +281,7 @@ pub(crate) fn encode_tensor3d_internal(
     tensor: &Tensor3D,
     config: &EncodeConfig,
 ) -> Result<Vec<u8>, EncodeError> {
+    tensor.validate()?;
     match config.jump_policy {
         JumpPolicy::QuotientCarry => Ok(encode_single_branch(tensor, config, true)?.0),
         JumpPolicy::ZeroJump => Ok(encode_single_branch(tensor, config, false)?.0),

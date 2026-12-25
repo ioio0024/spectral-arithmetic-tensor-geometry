@@ -271,6 +271,12 @@ pub fn validate_md_svd_complexity(
     let worldlines = n_atoms
         .checked_mul(3)
         .ok_or(DecodeError::InvalidSpectralParams)?;
+    let total_coords = worldlines
+        .checked_mul(frames)
+        .ok_or(DecodeError::InvalidSpectralParams)?;
+    if total_coords > MAX_VOXELS {
+        return Err(DecodeError::InvalidSpectralParams);
+    }
     if r_spatial == 0 || r_spatial > frames || r_spatial > worldlines || kt == 0 || kt > frames {
         return Err(DecodeError::InvalidSpectralParams);
     }

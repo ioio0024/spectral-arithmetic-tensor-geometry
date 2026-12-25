@@ -84,7 +84,7 @@ def VoxelAddressable3D (T H W bitPos3D : Nat) : Prop :=
 def CarrySymbolValid (bitCarry : Nat) : Prop :=
   1 ≤ bitCarry
 
-/-- Non-trivial container framing requirement (`1 ≤ headerBits`, e.g., 320 bits for 40-byte `.satg` header). -/
+/-- Non-trivial container framing requirement (`1 ≤ headerBits`, e.g., 352 bits for 44-byte `.satg` v2 header). -/
 def NonEmptyHeader (headerBits : Nat) : Prop :=
   1 ≤ headerBits
 

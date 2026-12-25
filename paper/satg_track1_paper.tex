@@ -40,8 +40,8 @@
 
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\small\color{muted}Spectral Arithmetic Tensor Geometry (SATG)}
-\fancyhead[R]{\small\color{muted}Lean 4 Formalization \& Rust 3D Phase Evaluation}
+\fancyhead[L]{\footnotesize\color{muted}Spectral Arithmetic Tensor Geometry (Track 1: 3D Phase)}
+\fancyhead[R]{\footnotesize\color{muted}Lean 4 Formalization \& Rust 3D Phase Evaluation}
 \fancyfoot[C]{\small\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
 
@@ -215,7 +215,7 @@ Figure~\ref{fig:pipeline} illustrates the complete encoder/decoder pipeline impl
 \begin{figure}[!htbp]
 \centering
 \begin{tikzpicture}[
-  node distance=5.5mm and 7mm,
+  node distance=8.5mm and 6.5mm,
   box/.style={draw=primary, thick, rounded corners=3pt, fill=boxbg, align=center, font=\footnotesize, minimum height=9.5mm, inner sep=4pt},
   decbox/.style={draw=accent, thick, rounded corners=3pt, fill=accent!6, align=center, font=\footnotesize, minimum height=9.5mm, inner sep=4pt},
   wire/.style={draw=black!75, thick, rounded corners=3pt, fill=gray!12, align=center, font=\footnotesize\bfseries, minimum height=9.5mm, inner sep=5pt},
@@ -229,11 +229,13 @@ Figure~\ref{fig:pipeline} illustrates the complete encoder/decoder pipeline impl
   \node[wire, left=of carry] (pkt) {44-Byte \texttt{.satg} v2\\Header + CRC32\\$+ Z + G$ (\texttt{\&[u8]})};
   \node[decbox, left=of pkt] (dec) {Isolated \texttt{decode\ub{}3d(\&[u8])}\\Bounds \& Bomb Guards\\$\mathrm{clamp}_{[0,\mathrm{peak}]}(\hat{u} - 2^q(\lfloor\hat{u}/2^q\rfloor + \delta_k))$};
 
+  \coordinate (alley1) at ($(pkt.east)!0.5!(carry.west)$);
+  \coordinate (carryin1) at ([yshift=2.4mm]carry.west);
   \draw[arr] (in) -- (unwrap);
   \draw[arr] (unwrap) -- (spec);
-  \draw[arr] (spec) -- node[right, font=\scriptsize, color=muted] {$\hat{U}$} (carry);
-  \draw[arr] (unwrap.south) |- ([yshift=2mm]carry.west) -- (carry.west);
-  \draw[arr] (spec.south west) -- (pkt.north east);
+  \draw[arr] ([xshift=4mm]spec.south) -- node[right, font=\scriptsize, color=muted] {$\hat{U}$} ([xshift=4mm]spec.south |- carry.north);
+  \draw[arr] ([xshift=4mm]unwrap.south) -- ++(0,-2.8mm) -| (alley1 |- carryin1) -- (carryin1);
+  \draw[arr] ([xshift=-5mm]spec.south) -- ++(0,-5.6mm) -| ([xshift=5mm]pkt.north);
   \draw[arr] (carry) -- (pkt);
   \draw[decarr] (pkt) -- (dec);
 \end{tikzpicture}
@@ -292,21 +294,22 @@ All benchmarks were executed single-threaded on Apple Silicon (\texttt{aarch64-a
 \centering
 \begin{subfigure}[t]{0.48\linewidth}
 \centering
-\begin{tikzpicture}
+\begin{tikzpicture}[baseline=(current axis.north)]
 \begin{axis}[
-  width=0.90\linewidth,
-  height=5.0cm,
+  scale only axis,
+  width=0.72\linewidth,
+  height=3.7cm,
   xlabel={Bitrate (bpp, all header + payload bytes)},
   ylabel={PSNR (dB)},
-  xmin=0, xmax=4.3,
-  ymin=16, ymax=62,
+  xmin=0, xmax=4.35,
+  ymin=18, ymax=63,
   grid=major,
   grid style={gray!25},
   tick label style={font=\scriptsize},
   label style={font=\footnotesize},
-  title style={font=\footnotesize\bfseries, align=center},
+  title style={font=\scriptsize\bfseries, align=center},
   title={Winning Regime: 3D Wrapped iToF Phase\\(Dataset 1A 12-bit \& Dataset 2 Noisy Vortex 8-bit)},
-  legend style={font=\tiny, at={(0.98,0.04)}, anchor=south east, fill=white, fill opacity=0.9, draw=gray!50}
+  legend style={font=\scriptsize, at={(0.5,-0.35)}, anchor=north, legend columns=1, cells={anchor=west}, fill=white, draw=gray!45, inner sep=2.5pt}
 ]
   \addplot[color=primary, very thick, mark=*, mark size=2pt] coordinates {
     (0.0729, 45.16)
@@ -340,21 +343,22 @@ All benchmarks were executed single-threaded on Apple Silicon (\texttt{aarch64-a
 \end{subfigure}\hfill
 \begin{subfigure}[t]{0.48\linewidth}
 \centering
-\begin{tikzpicture}
+\begin{tikzpicture}[baseline=(current axis.north)]
 \begin{axis}[
-  width=0.90\linewidth,
-  height=5.0cm,
+  scale only axis,
+  width=0.72\linewidth,
+  height=3.7cm,
   xlabel={Bitrate (bpp, all header + payload bytes)},
   ylabel={PSNR (dB)},
-  xmin=0, xmax=2.2,
-  ymin=24, ymax=65,
+  xmin=0, xmax=2.15,
+  ymin=24, ymax=66,
   grid=major,
   grid style={gray!25},
   tick label style={font=\scriptsize},
   label style={font=\footnotesize},
-  title style={font=\footnotesize\bfseries, align=center},
+  title style={font=\scriptsize\bfseries, align=center},
   title={Negative Controls: Where SATG Loses\\(Dataset 4 Non-Modular $1/z$ \& Dataset 6A Texture)},
-  legend style={font=\tiny, at={(0.98,0.96)}, anchor=north east, fill=white, fill opacity=0.9, draw=gray!50}
+  legend style={font=\scriptsize, at={(0.5,-0.35)}, anchor=north, legend columns=1, cells={anchor=west}, fill=white, draw=gray!45, inner sep=2.5pt}
 ]
   \addplot[color=accent, very thick, mark=square*, mark size=1.8pt] coordinates {
     (0.3851, 43.64)
@@ -382,7 +386,7 @@ All benchmarks were executed single-threaded on Apple Silicon (\texttt{aarch64-a
 \end{axis}
 \end{tikzpicture}
 \end{subfigure}
-\caption{Rate-distortion comparison across $16 \times 256 \times 256$ volumes. \emph{Left:} SATG dominates low/mid-rate wrapped 3D phase streams. \emph{Right:} Existing block-transform codecs dominate non-modular $1/z$ silhouettes (where lossless \texttt{DeltaZstd-3D} also reaches $\infty\text{ dB}$ at $0.2269\text{ bpp}$) and natural broadband textures.}
+\caption{Rate-distortion comparison across $16 \times 256 \times 256$ volumes. \emph{Left:} SATG dominates low/mid-rate wrapped 3D phase streams. \emph{Right:} Existing block-transform codecs dominate non-modular $1/z$ silhouettes (where lossless \texttt{Delta\-Zstd-3D} also reaches $\infty\text{ dB}$ at $0.2269\text{ bpp}$) and natural broadband textures.}
 \label{fig:rd_curves}
 \end{figure}
 

@@ -41,8 +41,8 @@
 
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\small\color{muted}Spectral Arithmetic Tensor Geometry (Track 2: PBC-MD)}
-\fancyhead[R]{\small\color{muted}Lean 4 Quotient-Torus Proofs \& Rust Worldline Codec}
+\fancyhead[L]{\footnotesize\color{muted}Spectral Arithmetic Tensor Geometry (Track 2: PBC-MD)}
+\fancyhead[R]{\footnotesize\color{muted}Lean 4 Quotient-Torus Proofs \& Rust Worldline Codec}
 \fancyfoot[C]{\small\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
 
@@ -206,7 +206,7 @@ Figure~\ref{fig:md_pipeline} shows the Track~2 encoder/decoder architecture impl
 \begin{figure}[!htbp]
 \centering
 \begin{tikzpicture}[
-  node distance=5.5mm and 6.5mm,
+  node distance=8.5mm and 6.2mm,
   box/.style={draw=primary, thick, rounded corners=3pt, fill=boxbg, align=center, font=\footnotesize, minimum height=9.5mm, inner sep=4pt},
   decbox/.style={draw=accent, thick, rounded corners=3pt, fill=accent!6, align=center, font=\footnotesize, minimum height=9.5mm, inner sep=4pt},
   wire/.style={draw=black!75, thick, rounded corners=3pt, fill=gray!12, align=center, font=\footnotesize\bfseries, minimum height=9.5mm, inner sep=4.5pt},
@@ -220,11 +220,13 @@ Figure~\ref{fig:md_pipeline} shows the Track~2 encoder/decoder architecture impl
   \node[wire, left=of carry] (pkt) {60-Byte \texttt{.sgmd} v1\\Box Metadata + CRC32\\$+ Z + G$ (\texttt{\&[u8]})};
   \node[decbox, left=of pkt] (dec) {Isolated \texttt{decode\ub{}md(\&[u8])}\\SVD MAC \& Bomb Guards\\$\hat{u}\bmod M_d$ or Carry Restore};
 
+  \coordinate (alley2) at ($(pkt.east)!0.5!(carry.west)$);
+  \coordinate (carryin2) at ([yshift=2.4mm]carry.west);
   \draw[arr] (in) -- (unw);
   \draw[arr] (unw) -- (spec);
-  \draw[arr] (spec) -- node[right, font=\scriptsize, color=muted] {$\hat{U}$} (carry);
-  \draw[arr] (unw.south) |- ([yshift=2mm]carry.west) -- (carry.west);
-  \draw[arr] (spec.south west) -- (pkt.north east);
+  \draw[arr] ([xshift=4mm]spec.south) -- node[right, font=\scriptsize, color=muted] {$\hat{U}$} ([xshift=4mm]spec.south |- carry.north);
+  \draw[arr] ([xshift=4mm]unw.south) -- ++(0,-2.8mm) -| (alley2 |- carryin2) -- (carryin2);
+  \draw[arr] ([xshift=-5mm]spec.south) -- ++(0,-5.6mm) -| ([xshift=5mm]pkt.north);
   \draw[arr] (carry) -- (pkt);
   \draw[decarr] (pkt) -- (dec);
 \end{tikzpicture}
@@ -310,21 +312,25 @@ All experiments were executed single-threaded on Apple Silicon (\texttt{aarch64-
 \centering
 \begin{subfigure}[t]{0.48\linewidth}
 \centering
-\begin{tikzpicture}
+\begin{tikzpicture}[baseline=(current axis.north)]
 \begin{axis}[
-  width=0.90\linewidth,
-  height=5.0cm,
+  scale only axis,
+  width=0.72\linewidth,
+  height=3.7cm,
   xlabel={Bitrate (bpc, all 60B/52B headers included)},
   ylabel={3D MIC Positional RMSD (\AA)},
   xmin=0.5, xmax=3.4,
   ymin=0.01, ymax=0.16,
+  scaled y ticks=false,
+  ytick={0.04,0.08,0.12,0.16},
+  yticklabels={0.04,0.08,0.12,0.16},
   grid=major,
   grid style={gray!25},
   tick label style={font=\scriptsize},
   label style={font=\footnotesize},
   title style={font=\scriptsize\bfseries, align=center},
   title={Winning Collective PBC Regimes\\(\texttt{MD-1} Polymer Chains \& \texttt{MD-2} Phonon Crystal)},
-  legend style={font=\tiny, at={(0.98,0.96)}, anchor=north east, fill=white, fill opacity=0.9, draw=gray!50}
+  legend style={font=\scriptsize, at={(0.5,-0.35)}, anchor=north, legend columns=1, cells={anchor=west}, fill=white, draw=gray!45, inner sep=2.5pt}
 ]
   \addplot[color=primary, very thick, mark=*, mark size=2pt] coordinates {
     (0.7027, 0.0772)
@@ -362,10 +368,11 @@ All experiments were executed single-threaded on Apple Silicon (\texttt{aarch64-
 \end{subfigure}\hfill
 \begin{subfigure}[t]{0.48\linewidth}
 \centering
-\begin{tikzpicture}
+\begin{tikzpicture}[baseline=(current axis.north)]
 \begin{axis}[
-  width=0.90\linewidth,
-  height=5.0cm,
+  scale only axis,
+  width=0.72\linewidth,
+  height=3.7cm,
   xlabel={Bitrate (bpc, all headers included)},
   ylabel={3D MIC Positional RMSD (\AA)},
   xmin=2.0, xmax=3.8,
@@ -376,7 +383,7 @@ All experiments were executed single-threaded on Apple Silicon (\texttt{aarch64-
   label style={font=\footnotesize},
   title style={font=\scriptsize\bfseries, align=center},
   title={Negative Control \texttt{MD-3}: Brownian Markov Walk\\(Uncorrelated Solvent --- \texttt{TNG-MicDelta1} Wins)},
-  legend style={font=\tiny, at={(0.98,0.96)}, anchor=north east, fill=white, fill opacity=0.9, draw=gray!50}
+  legend style={font=\scriptsize, at={(0.5,-0.35)}, anchor=north, legend columns=1, cells={anchor=west}, fill=white, draw=gray!45, inner sep=2.5pt}
 ]
   \addplot[color=accent, very thick, mark=square*, mark size=2pt] coordinates {
     (2.7273, 0.1401)

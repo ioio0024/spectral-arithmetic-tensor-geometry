@@ -41,8 +41,8 @@
 
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\small\color{muted}Spectral Arithmetic Tensor Geometry (Track 3: CGH)}
-\fancyhead[R]{\small\color{muted}Lean 4 Phasor Proofs \& Rust ASM Codec}
+\fancyhead[L]{\footnotesize\color{muted}Spectral Arithmetic Tensor Geometry (Track 3: CGH)}
+\fancyhead[R]{\footnotesize\color{muted}Lean 4 Phasor Proofs \& Rust ASM Codec}
 \fancyfoot[C]{\small\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
 
@@ -77,7 +77,7 @@
 
 \begin{abstract}
 \noindent
-Dynamic and multi-plane phase-only Computer-Generated Holograms (CGHs) drive liquid-crystal-on-silicon (LCoS) Spatial Light Modulators (SLMs) via 3-way integer command streams $Y \in [0, M)^{T \times H \times W}$ ($2 \le M \le 65{,}536$) that generate complex optical transmittances $\psi_\alpha(y) = \exp\!\bigl(i \alpha (2\pi / M) y\bigr)$, where $\alpha = 1$ at the calibrated $2\pi$ design wavelength $\lambda_0$ and $\alpha \neq 1$ under wavelength dispersion or thermal stroke drift. Wrapping continuous optical phase onto $[0, M)$ creates dense $2\pi$ Fresnel fringe discontinuities that severely degrade direct wrapped-phase block transforms, while branch-cut-free two-channel Cartesian $(\cos\theta, \sin\theta)$ transforms double channel dimensionality and retain high-frequency chirp oscillations across the aperture. Extending \emph{Spectral Arithmetic Tensor Geometry} (SATG) to unit-modulus optical phasors and free-space scalar diffraction, we contribute: (i) eight new kernel-verified theorems in Lean~4 (\texttt{v4.37.1}, \texttt{formal/SATG/WavefieldCGH.lean}, bringing the unified audited SATG formalization to 52 theorems with \texttt{0 sorry} and zero custom axioms); and (ii) a hardened (\texttt{\#![forbid(unsafe\ub{}code)]}), oracle-free native Rust CGH codec (\texttt{.sgcg} v1) evaluated in single-threaded \texttt{--release} mode under exact 2D-FFT Angular Spectrum Method (ASM) Helmholtz propagation against two-channel Cartesian Re/Im 3D Block-DCT, wrapped-phase 3D Block-DCT, closed-loop 3D circular DPCM, and 8/16-bit lossless PNG. Algebraically, we prove a sharp \emph{Calibrated vs.\ Dispersive SLM Carry Dichotomy}: on a $2\pi$-calibrated SLM ($\zeta^M = 1$), unclamped carry-free modulo $\hat{u} \bmod_{\mathrm{euclid}} M$ (\texttt{PhasorZeroCarry}, zero carry bytes) reproduces complex SLM phasors and far-field DFT diffraction spectra identically across arbitrary wrap sheets---and avoids the non-zero boundary phase bias introduced by $[0, M-1]$ clamping---whereas on a dispersive SLM ($\zeta^M = \eta \neq 1$), omitting carries multiplies boundary wrap-flipped pixels by the spurious stroke factor $\eta \neq 1$, cured completely by sparse Euclidean carries (\texttt{CalibratedStrokeCarry}). Empirically, on calibrated 12-bit varifocal Fresnel holograms ($M = 4096$), \texttt{SATG-CGH} reaches $0.0704\text{--}0.1630\text{ bpp}$ at $67.36\text{--}71.20\text{ dB}$ ASM focal-intensity PSNR and $0.99998\text{--}0.99999$ coherent Strehl ($70.7\times\text{--}163.6\times$ lower bitrate than \texttt{CartesianReIm-BDCT3D} at $\sim 68.7\text{ dB}$), while on dispersive non-dyadic LUT holograms ($M = 1000$, $\alpha = 532/633$), \texttt{CalibratedStrokeCarry} adds $+0.0104\text{ bpp}$ to boost focal PSNR by $+14.26\text{ dB}$ over zero-carry projection ($99.8\times\text{--}221.0\times$ smaller than \texttt{CartesianReIm-BDCT3D} at $+8.04\text{--}10.40\text{ dB}$ higher focal PSNR). Conversely, we report honestly that \texttt{CircularMicDPCM-3D} encodes $15.7\times\text{--}46.9\times$ faster than \texttt{SATG-CGH}, and that existing baselines strictly win on random-diffuser Gerchberg--Saxton speckle kinoforms with topological phase vortices, Nyquist-aliased binary $\pi$-phase Dammann gratings ($0.0118\text{ bpp}$ lossless DPCM vs.\ ramp aliasing), and weak-phase $K \equiv 0$ adaptive-optics screens.
+Dynamic and multi-plane phase-only Computer-Generated Holograms (CGHs) drive liquid-crystal-on-silicon (LCoS) Spatial Light Modulators (SLMs) via 3-way integer command streams $Y \in [0, M)^{T \times H \times W}$ ($2 \le M \le 65{,}536$) that generate complex optical transmittances $\psi_\alpha(y) = \exp\!\bigl(i \alpha (2\pi / M) y\bigr)$, where $\alpha = 1$ at the calibrated $2\pi$ design wavelength $\lambda_0$ and $\alpha \neq 1$ under wavelength dispersion or thermal stroke drift. Wrapping continuous optical phase onto $[0, M)$ creates dense $2\pi$ Fresnel fringe discontinuities that severely degrade direct wrapped-phase block transforms, while branch-cut-free two-channel Cartesian $(\cos\theta, \sin\theta)$ transforms double channel dimensionality and retain high-frequency chirp oscillations across the aperture. Extending \emph{Spectral Arithmetic Tensor Geometry} (SATG) to unit-modulus optical phasors and free-space scalar diffraction, we contribute: (i) eight new kernel-verified theorems in Lean~4 (\texttt{v4.37.1}, \texttt{formal/SATG/WavefieldCGH.lean}, bringing the unified audited SATG formalization to 52 theorems with \texttt{0 sorry} and zero custom axioms); and (ii) a hardened (\texttt{\#![forbid(unsafe\ub{}code)]}), oracle-free native Rust CGH codec (\texttt{.sgcg} v1) evaluated in single-threaded \texttt{--release} mode under exact 2D-FFT Angular Spectrum Method (ASM) Helmholtz propagation against two-channel Cartesian Re/Im 3D Block-DCT, wrapped-phase 3D Block-DCT, closed-loop 3D circular DPCM, and 8/16-bit lossless PNG. Algebraically, we prove a sharp \emph{Calibrated vs.\ Dispersive SLM Carry Dichotomy}: on a $2\pi$-calibrated SLM ($\zeta^M = 1$), unclamped carry-free modulo $\hat{u} \bmod_{\mathrm{euclid}} M$ (\texttt{PhasorZeroCarry}, zero carry bytes) reproduces complex SLM phasors and far-field DFT diffraction spectra identically across arbitrary wrap sheets---and avoids the non-zero boundary phase bias introduced by $[0, M-1]$ clamping---whereas on a dispersive SLM ($\zeta^M = \eta \neq 1$), omitting carries multiplies boundary wrap-flipped pixels by the spurious stroke factor $\eta \neq 1$, cured completely by sparse Euclidean carries (\texttt{CalibratedStrokeCarry}). Empirically, on calibrated 12-bit varifocal Fresnel holograms ($M = 4096$), \texttt{SATG-CGH} reaches $0.0704\text{--}0.1630\text{ bpp}$ at $67.36\text{--}71.20\text{ dB}$ ASM focal-intensity PSNR and $0.99998\text{--}0.99999$ coherent Strehl ($70.7\times\text{--}163.5\times$ lower bitrate than \texttt{CartesianReIm-BDCT3D} at $\sim 68.7\text{ dB}$), while on dispersive non-dyadic LUT holograms ($M = 1000$, $\alpha = 532/633$), \texttt{CalibratedStrokeCarry} adds $+0.0103\text{ bpp}$ ($+338\text{ B}$) to boost focal PSNR by $+14.26\text{ dB}$ over zero-carry projection ($99.8\times\text{--}221.0\times$ smaller than \texttt{CartesianReIm-BDCT3D} at $+8.04\text{--}10.40\text{ dB}$ higher focal PSNR). Conversely, we report honestly that \texttt{CircularMicDPCM-3D} encodes $15.7\times\text{--}46.9\times$ faster than \texttt{SATG-CGH}, and that existing baselines strictly win on random-diffuser Gerchberg--Saxton speckle kinoforms with topological phase vortices, Nyquist-aliased binary $\pi$-phase Dammann gratings ($0.0118\text{ bpp}$ lossless DPCM vs.\ ramp aliasing), and weak-phase $K \equiv 0$ adaptive-optics screens.
 \end{abstract}
 
 \section{Introduction: Optical Wavefields and the Three-Track SATG Duality}
@@ -207,7 +207,7 @@ Figure~\ref{fig:cgh_pipeline} illustrates the Track~3 codec and physical diffrac
 \begin{figure}[!htbp]
 \centering
 \begin{tikzpicture}[
-  node distance=5.2mm and 5.5mm,
+  node distance=8.5mm and 5.6mm,
   box/.style={draw=primary, thick, rounded corners=3pt, fill=boxbg, align=center, font=\footnotesize, minimum height=9.5mm, inner sep=3.8pt},
   decbox/.style={draw=accent, thick, rounded corners=3pt, fill=accent!6, align=center, font=\footnotesize, minimum height=9.5mm, inner sep=3.8pt},
   asmbox/.style={draw=tealacc, thick, rounded corners=3pt, fill=tealacc!8, align=center, font=\footnotesize, minimum height=9.5mm, inner sep=3.8pt},
@@ -224,14 +224,16 @@ Figure~\ref{fig:cgh_pipeline} illustrates the Track~3 codec and physical diffrac
   \node[decbox, left=of pkt] (dec) {Isolated \texttt{decode\ub{}cgh}\\MAC \& Bomb Guards\\$\hat{u}\bmod M$ or Carry};
   \node[asmbox, below=4.5mm of pkt] (asm) {2D-FFT Angular Spectrum Method (\texttt{propagate\ub{}asm\ub{}2d})\\$\psi_\alpha(\hat{Y}) \xrightarrow{\;\mathcal{F}_{2\mathrm{D}}^{-1}[H_z(f_x,f_y)\mathcal{F}_{2\mathrm{D}}\psi_\alpha]\;} U_z$: Phsr, IntZ, Strehl};
 
+  \coordinate (alley3) at ($(pkt.east)!0.5!(carry.west)$);
+  \coordinate (carryin3) at ([yshift=2.4mm]carry.west);
   \draw[arr] (in) -- (unw);
   \draw[arr] (unw) -- (spec);
-  \draw[arr] (spec) -- node[right, font=\scriptsize, color=muted] {$\hat{U}$} (carry);
-  \draw[arr] (unw.south) |- ([yshift=2mm]carry.west) -- (carry.west);
-  \draw[arr] (spec.south west) -- (pkt.north east);
+  \draw[arr] ([xshift=4mm]spec.south) -- node[right, font=\scriptsize, color=muted] {$\hat{U}$} ([xshift=4mm]spec.south |- carry.north);
+  \draw[arr] ([xshift=4mm]unw.south) -- ++(0,-2.8mm) -| (alley3 |- carryin3) -- (carryin3);
+  \draw[arr] ([xshift=-5mm]spec.south) -- ++(0,-5.6mm) -| ([xshift=5mm]pkt.north);
   \draw[arr] (carry) -- (pkt);
   \draw[decarr] (pkt) -- (dec);
-  \draw[asmarr] (dec.south) |- (asm.west);
+  \draw[asmarr] (dec.south) -- ++(0,-2.2mm) -| ([xshift=-3.5mm]asm.west) -- (asm.west);
 \end{tikzpicture}
 \caption{Oracle-free SATG-CGH architecture and 2D-FFT Angular Spectrum Method (ASM) diffraction evaluator.}
 \label{fig:cgh_pipeline}
@@ -246,7 +248,7 @@ Figure~\ref{fig:cgh_pipeline} illustrates the Track~3 codec and physical diffrac
 
 \subsection{52-Byte \texttt{.sgcg} v1 Wire Format, Four CGH Baselines, and 2D-FFT ASM Propagation}
 
-Table~\ref{tab:sgcg_wire} specifies the 52-byte \texttt{.sgcg} v1 header (every byte included in $\mathrm{bpp} = 8 \cdot \mathrm{Bytes} / (T H W)$). Before \texttt{zstd} decompression, \texttt{decode\ub{}cgh} verifies IEEE CRC32, rejects mutually exclusive flags (\texttt{is\ub{}tucker \&\& dct\ub{}i16}) and non-zero $g_{\mathrm{len}}$ when \texttt{carry\ub{}bits != CGH\ub{}CARRY\ub{}CALIBRATED\ub{}STROKE}, enforces \texttt{validate\ub{}tucker\ub{}complexity} ($\mathrm{MACs} \le 268{,}435{,}456$, $V \le 16{,}777{,}216$), and bounds \texttt{zstd} output via \texttt{Read::take}.
+Table~\ref{tab:sgcg_wire} specifies the 52-byte \texttt{.sgcg} v1 header (every byte included in $\mathrm{bpp} = 8 \cdot \mathrm{Bytes} / (T H W)$). Before \texttt{zstd} decompression, \texttt{decode\ub{}cgh} verifies IEEE CRC32, rejects mutually exclusive flags (\texttt{is\ub{}tucker \&\& dct\ub{}i16}) and non-zero $g_{\mathrm{len}}$ when \texttt{carry\ub{}bits != CGH\ub{}CARRY\ub{}CALIBRATED\ub{}STROKE}, enforces \texttt{validate\ub{}tucker\ub{}complexity} ($\mathrm{MACs} \le 134{,}217{,}728$, $V \le 16{,}777{,}216$), and bounds \texttt{zstd} output via \texttt{Read::take}.
 
 \begin{table}[!htbp]
 \centering
@@ -321,22 +323,23 @@ All benchmarks ran single-threaded on Apple Silicon (\texttt{aarch64-apple-darwi
 \centering
 \begin{subfigure}[t]{0.48\linewidth}
 \centering
-\begin{tikzpicture}
+\begin{tikzpicture}[baseline=(current axis.north)]
 \begin{axis}[
-  width=0.90\linewidth,
-  height=5.0cm,
+  scale only axis,
+  width=0.72\linewidth,
+  height=3.7cm,
   xmode=log,
   xlabel={Bitrate (bpp, log scale; all headers included)},
   ylabel={ASM Focal PSNR (dB)},
-  xmin=0.05, xmax=20.0,
-  ymin=48, ymax=78,
+  xmin=0.05, xmax=22.0,
+  ymin=48, ymax=79,
   grid=major,
   grid style={gray!25},
   tick label style={font=\scriptsize},
   label style={font=\footnotesize},
   title style={font=\scriptsize\bfseries, align=center},
   title={Calibrated $2\pi$ Varifocal Fresnel Hologram (\texttt{CGH-1})\\($16\times 128\times 128$, $M=4096$, $\alpha=1.0$, $z=50\text{ mm}$)},
-  legend style={font=\tiny, at={(0.03,0.04)}, anchor=south west, fill=white, fill opacity=0.9, draw=gray!50}
+  legend style={font=\scriptsize, at={(0.5,-0.35)}, anchor=north, legend columns=1, cells={anchor=west}, fill=white, draw=gray!45, inner sep=2.5pt}
 ]
   \addplot[color=primary, very thick, mark=*, mark size=2.2pt] coordinates {
     (0.0704, 71.20)
@@ -364,26 +367,27 @@ All benchmarks ran single-threaded on Apple Silicon (\texttt{aarch64-apple-darwi
 \end{subfigure}\hfill
 \begin{subfigure}[t]{0.48\linewidth}
 \centering
-\begin{tikzpicture}
+\begin{tikzpicture}[baseline=(current axis.north)]
 \begin{axis}[
-  width=0.90\linewidth,
-  height=5.0cm,
+  scale only axis,
+  width=0.72\linewidth,
+  height=3.7cm,
   ybar,
   bar width=9.5pt,
-  enlarge x limits=0.18,
+  enlarge x limits=0.20,
   symbolic x coords={CGH1-0G,CGH1-G,CGH2-0G,CGH2-G},
   xtick=data,
   xticklabels={{$\alpha{=}1$\\0-Carry},{$\alpha{=}1$\\StrokeG},{$\alpha{=}0.84$\\0-Carry!},{$\alpha{=}0.84$\\StrokeG}},
   xticklabel style={font=\scriptsize, align=center},
   ylabel={PSNR (dB)},
-  ymin=25, ymax=88,
+  ymin=20, ymax=74,
   grid=major,
   grid style={gray!25},
   tick label style={font=\scriptsize},
   label style={font=\footnotesize},
   title style={font=\scriptsize\bfseries, align=center},
   title={Calibrated ($\alpha=1$) vs.\ Dispersive ($\alpha=532/633$)\\Carry Dichotomy (\texttt{SATG-CGH Tucker3D})},
-  legend style={font=\tiny, at={(0.03,0.96)}, anchor=north west, fill=white, fill opacity=0.9, draw=gray!50}
+  legend style={font=\scriptsize, at={(0.5,-0.35)}, anchor=north, legend columns=1, cells={anchor=west}, fill=white, draw=gray!45, inner sep=2.5pt}
 ]
   \addplot[fill=primary!80, draw=primary] coordinates {
     (CGH1-0G, 67.36)
@@ -403,7 +407,7 @@ All benchmarks ran single-threaded on Apple Silicon (\texttt{aarch64-apple-darwi
 \end{axis}
 \end{tikzpicture}
 \end{subfigure}
-\caption{\emph{Left:} On calibrated $2\pi$ Fresnel holograms (\texttt{CGH-1}), \texttt{SATG-CGH} reaches $67.36\text{--}71.20\text{ dB}$ ASM focal PSNR at $0.0704\text{--}0.1630\text{ bpp}$ ($70.7\times\text{--}163.6\times$ lower bitrate than \texttt{CartesianReIm-BDCT3D} at $68.70\text{ dB}$; non-unwrapped \texttt{RawNoUnwrap} collapses off-chart to $20.22\text{ dB}$). \emph{Right:} Verification of Theorems~\ref{thm:cgh_calibrated}--\ref{thm:cgh_dispersive}: at $\alpha=1$, \texttt{PhasorZeroCarry} matches \texttt{CalibratedStrokeCarry} in optical focal PSNR ($67.36\text{ dB}$ vs.\ $67.36\text{ dB}$), whereas under wavelength dispersion ($\alpha=532/633$), \texttt{CalibratedStrokeCarry} ($+0.0104\text{ bpp}$) recovers $+14.26\text{ dB}$ focal PSNR lost to dispersive wrap tears.}
+\caption{\emph{Left:} On calibrated $2\pi$ Fresnel holograms (\texttt{CGH-1}), \texttt{SATG-CGH} reaches $67.36\text{--}71.20\text{ dB}$ ASM focal PSNR at $0.0704\text{--}0.1630\text{ bpp}$ ($70.7\times\text{--}163.5\times$ lower bitrate than \texttt{CartesianReIm-BDCT3D} at $68.70\text{ dB}$; non-unwrapped \texttt{RawNoUnwrap} collapses off-chart to $20.22\text{ dB}$). \emph{Right:} Verification of Theorems~\ref{thm:cgh_calibrated}--\ref{thm:cgh_dispersive}: at $\alpha=1$, \texttt{PhasorZeroCarry} matches \texttt{CalibratedStrokeCarry} in optical focal PSNR ($67.36\text{ dB}$ vs.\ $67.36\text{ dB}$), whereas under wavelength dispersion ($\alpha=532/633$), \texttt{CalibratedStrokeCarry} ($+338\text{ B}$, $+0.0103\text{ bpp}$) recovers $+14.26\text{ dB}$ focal PSNR lost to dispersive wrap tears.}
 \label{fig:cgh_rd}
 \end{figure}
 
@@ -413,7 +417,7 @@ All benchmarks ran single-threaded on Apple Silicon (\texttt{aarch64-apple-darwi
 \texttt{CGH-1} models a $16 \times 128 \times 128$ ($262{,}144$-pixel) 12-bit LCoS sequence ($M = 4096$, $\alpha = 1.0000$, $\lambda = 532\text{ nm}$, $\Delta p = 8\text{ }\mu\text{m}$, ASM focal plane $z = 50\text{ mm}$) combining time-varying astigmatic Fresnel zoom lenses, 3D beam-steering tilts, cubic coma aberration, piston drift, and $\sigma = 1.5$-tick Gaussian phase micro-roughness across $\sim 16.5$ wrap sheets ($\max|\Delta u| = 0.34 M < 0.5 M$).
 \begin{itemize}
   \item \textbf{Zero-Carry Optical Invariance vs.\ Non-Unwrapped Destructive Collapse:} Confirming Theorem~\ref{thm:cgh_nogo}(1), non-unwrapped \texttt{RawNoUnwrap (Tucker3D!)} collapses to $\mathrm{Phsr} = 0.14\text{ dB}$, $\mathrm{IntZ} = 20.22\text{ dB}$, and $\mathrm{Strehl} = 0.27288$. Conversely, confirming Theorem~\ref{thm:cgh_calibrated}, \texttt{SATG-CGH Tucker3D (Phasor 0-Carry)} ($0.1630\text{ bpp}$, $5{,}342\text{ B}$, \textbf{0 carry bytes}) achieves the \emph{exact same} focal intensity PSNR ($67.36\text{ dB}$) and Strehl ($0.99998$) as \texttt{StrokeCarry G} ($0.1745\text{ bpp}$, $5{,}717\text{ B}$), even though $0.052\%$ of boundary commands wrap across $0 \leftrightarrow 4095$ ($\mathrm{Arr} = 32.82\text{ dB}$ vs.\ $64.17\text{ dB}$).
-  \item \textbf{Bitrate Compression vs.\ Encode Latency Trade-Off:} Confirming Theorem~\ref{thm:cgh_nogo}(2), unwrapped quadratic/cubic wavefronts concentrate tightly in global spectral modes: \texttt{SATG-CGH Dct3D-Full (Phasor 0-G)} reaches \textbf{0.0704~bpp} ($2{,}308\text{ B}$, $\mathrm{Phsr} = 51.75\text{ dB}$, $\mathrm{IntZ} = 71.20\text{ dB}$, $\mathrm{Strehl} = 0.99999$)---\textbf{163.6$\times$ fewer bits} (and $+2.50\text{ dB}$ higher focal PSNR) than two-channel \texttt{CartesianReIm-BDCT3D (q=220)} ($11.5182\text{ bpp}$, $68.70\text{ dB}$, which exceeds even lossless \texttt{CircularMicDPCM-3D q=1} at $9.3488\text{ bpp}$ because high-frequency $\cos/\sin$ chirps double channel count across $8\times 8\times 8$ blocks), and \textbf{37.6$\times$ fewer bits} (at $+8.35\text{ dB}$ higher focal PSNR) than lossy \texttt{CircularMicDPCM-3D (q=16)} ($2.6497\text{ bpp}$, $62.85\text{ dB}$). At the same time, \texttt{CircularMicDPCM-3D} encodes \textbf{15.7$\times$--45.2$\times$ faster} ($2.00\text{ ms}$ vs.\ $31.36\text{ ms}$ for \texttt{Dct3D-Full} and $89.35\text{--}90.37\text{ ms}$ for \texttt{Tucker3D}), while \texttt{Tucker3D} decodes in $1.38\text{ ms}$ ($5.7\times$ faster than \texttt{CartesianReIm-BDCT3D}'s $7.84\text{ ms}$).
+  \item \textbf{Bitrate Compression vs.\ Encode Latency Trade-Off:} Confirming Theorem~\ref{thm:cgh_nogo}(2), unwrapped quadratic/cubic wavefronts concentrate tightly in global spectral modes: \texttt{SATG-CGH Dct3D-Full (Phasor 0-G)} reaches \textbf{0.0704~bpp} ($2{,}308\text{ B}$, $\mathrm{Phsr} = 51.75\text{ dB}$, $\mathrm{IntZ} = 71.20\text{ dB}$, $\mathrm{Strehl} = 0.99999$)---\textbf{163.5$\times$ fewer bits} (and $+2.50\text{ dB}$ higher focal PSNR) than two-channel \texttt{CartesianReIm-BDCT3D (q=220)} ($11.5182\text{ bpp}$, $68.70\text{ dB}$, which exceeds even lossless \texttt{CircularMicDPCM-3D q=1} at $9.3488\text{ bpp}$ because high-frequency $\cos/\sin$ chirps double channel count across $8\times 8\times 8$ blocks), and \textbf{37.6$\times$ fewer bits} (at $+8.35\text{ dB}$ higher focal PSNR) than lossy \texttt{CircularMicDPCM-3D (q=16)} ($2.6497\text{ bpp}$, $62.85\text{ dB}$). At the same time, \texttt{CircularMicDPCM-3D} encodes \textbf{15.7$\times$--45.2$\times$ faster} ($2.00\text{ ms}$ vs.\ $31.36\text{ ms}$ for \texttt{Dct3D-Full} and $89.35\text{--}90.37\text{ ms}$ for \texttt{Tucker3D}), while \texttt{Tucker3D} decodes in $1.38\text{ ms}$ ($5.7\times$ faster than \texttt{CartesianReIm-BDCT3D}'s $7.84\text{ ms}$).
 \end{itemize}
 
 \begin{table}[!htbp]
@@ -441,7 +445,7 @@ All benchmarks ran single-threaded on Apple Silicon (\texttt{aarch64-apple-darwi
 \end{table}
 
 \paragraph{Dispersive Wavelength-Mismatched Non-Dyadic LUT Hologram (\texttt{CGH-2}, Table~\ref{tab:cgh2}).}
-\texttt{CGH-2} drives a non-dyadic $M = 1000$ voltage LUT calibrated for $532\text{ nm}$ under $633\text{ nm}$ red laser illumination ($\alpha = 532/633 \approx 0.840442$, $16 \times 128 \times 128$, ASM $z = 50\text{ mm}$). Confirming Theorem~\ref{thm:cgh_dispersive}, omitting carries in \texttt{SATG-CGH Tucker3D (Phasor 0-G!)} leaves $0.048\%$ wrap-flipped pixels whose $\pm 2\pi(0.840442)$ stroke tears slash $\mathrm{Phsr}$ from $47.87\text{ dB}$ to $33.29\text{ dB}$ ($-14.58\text{ dB}$) and ASM focal intensity $\mathrm{IntZ}$ from $66.35\text{ dB}$ to $52.09\text{ dB}$ ($-14.26\text{ dB}$). Transmitting the sparse carry stream in \texttt{CalibratedStrokeCarry} costs just $+338\text{ B}$ ($+0.0104\text{ bpp}$), eliminating all wrap flips ($0.000\%$) and outperforming both \texttt{CartesianReIm-BDCT3D (q=120)} ($13.6366\text{ bpp}$, $58.31\text{ dB}$) and \texttt{CircularMicDPCM-3D (q=4)} ($2.5780\text{ bpp}$, $48.23\text{ dB}$), both of which suffer residual dispersive wrap flips ($0.012\%$ and $0.121\%$) because they wrap modulo $M$ without sheet carries.
+\texttt{CGH-2} drives a non-dyadic $M = 1000$ voltage LUT calibrated for $532\text{ nm}$ under $633\text{ nm}$ red laser illumination ($\alpha = 532/633 \approx 0.840442$, $16 \times 128 \times 128$, ASM $z = 50\text{ mm}$). Confirming Theorem~\ref{thm:cgh_dispersive}, omitting carries in \texttt{SATG-CGH Tucker3D (Phasor 0-G!)} leaves $0.048\%$ wrap-flipped pixels whose $\pm 2\pi(0.840442)$ stroke tears slash $\mathrm{Phsr}$ from $47.87\text{ dB}$ to $33.29\text{ dB}$ ($-14.58\text{ dB}$) and ASM focal intensity $\mathrm{IntZ}$ from $66.35\text{ dB}$ to $52.09\text{ dB}$ ($-14.26\text{ dB}$). Transmitting the sparse carry stream in \texttt{CalibratedStrokeCarry} costs just $+338\text{ B}$ ($+0.0103\text{ bpp}$), eliminating all wrap flips ($0.000\%$) and outperforming both \texttt{CartesianReIm-BDCT3D (q=120)} ($13.6366\text{ bpp}$, $58.31\text{ dB}$) and \texttt{CircularMicDPCM-3D (q=4)} ($2.5780\text{ bpp}$, $48.23\text{ dB}$), both of which suffer residual dispersive wrap flips ($0.012\%$ and $0.121\%$) because they wrap modulo $M$ without sheet carries.
 
 \begin{table}[!htbp]
 \centering
@@ -536,7 +540,7 @@ P.~Feng.
 D.~Bryant and P.~Tupper.
 \newblock \emph{Euclidean Tensor Geometry and Diversity Theory}.
 \newblock Preprint \texttt{arXiv:2612.34058v1}, December 21, 2026.
-\newblock \url{https://arxiv.org/abs/2612.34058}
+\newblock \url{https://arxiv.org/html/2612.34058v1}
 
 \bibitem{onishi2026track1}
 I.~Onishi.

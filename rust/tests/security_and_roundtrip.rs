@@ -571,16 +571,68 @@ fn test_tucker_flop_dos_i32_max_carry_and_baseline_fuzz_regressions() {
         Err(DecodeError::CarryArithmeticOverflow)
     );
 
-    // 4. Direct helper edge guards
+    // 4. Direct helper edge guards & unvalidated struct-literal bypass defenses
     assert_eq!(Tensor3D::peak_for_depth(0), 0);
     assert_eq!(Tensor3D::peak_for_depth(31), i32::MAX);
     assert_eq!(Tensor3D::peak_for_depth(255), i32::MAX);
     let _ = wrap_principal_diff(i32::MAX, 65536);
     let _ = wrap_principal_diff(i32::MIN, 65536);
     assert_eq!(
+        reconstruct_voxel_with_carry_checked(0, 0, 0, 255),
+        Err(DecodeError::InvalidJumpExponent(0))
+    );
+    assert_eq!(
+        validate_tucker_complexity(512, 1024, 1024, 1, 1, 1),
+        Err(DecodeError::InvalidSpectralParams)
+    );
+    assert_eq!(
         decode_spectral_layer(&[0; 4], 4096, 4096, 2, SpectralMode::Dct3D { kt: 1, kh: 1, kw: 1 }, 1.0),
         Err(DecodeError::InvalidDimensions)
     );
+
+    // Unvalidated struct-literal `Tensor3D` & `Image2D` must return `Err` without panicking across all encoders:
+    let bad_len_tensor = Tensor3D {
+        frames: 2,
+        height: 8,
+        width: 8,
+        bit_depth: 8,
+        data: vec![0; 3], // mismatched data.len() != 128
+    };
+    let bad_depth_tensor = Tensor3D {
+        frames: 1,
+        height: 4,
+        width: 4,
+        bit_depth: 100, // invalid bit_depth
+        data: vec![0; 16],
+    };
+    let bad_sample_tensor = Tensor3D {
+        frames: 1,
+        height: 4,
+        width: 4,
+        bit_depth: 8,
+        data: vec![i32::MIN, i32::MAX, -1, 300, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    };
+    for bad_t in [&bad_len_tensor, &bad_depth_tensor, &bad_sample_tensor] {
+        assert!(bad_t.validate().is_err());
+        let unw = blind_unwrap_3d(bad_t, 8);
+        assert_eq!(unw.u_est.len(), bad_t.data.len());
+        assert!(encode_3d(bad_t, &cfg).is_err());
+        assert!(encode_naive_unwrap_mod(bad_t, 8, SpectralMode::Dct3D { kt: 1, kh: 1, kw: 1 }, 4.0).is_err());
+        assert!(encode_pure_tucker3d(bad_t, 1, 1, 1, 4.0).is_err());
+        assert!(encode_block_dct3d(bad_t, 4.0).is_err());
+        assert!(encode_frame_png_luma(bad_t).is_err());
+        assert!(encode_frame_jpeg_luma(bad_t, 80).is_err());
+        assert!(encode_delta_zstd(bad_t).is_err());
+        assert!(encode_delta_flate2(bad_t).is_err());
+    }
+    let bad_img = Image2D {
+        height: 4,
+        width: 4,
+        bit_depth: 8,
+        data: vec![999; 5],
+    };
+    assert!(bad_img.validate().is_err());
+    assert!(encode(&bad_img, &cfg).is_err());
 
     // 5. Fuzz all baseline decoders with 300 deterministic malformed byte slices (zero panics)
     let mut state = 0x2026_1225_BA5E_F022_u64;

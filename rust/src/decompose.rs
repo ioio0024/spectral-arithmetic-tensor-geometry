@@ -34,8 +34,14 @@ pub fn wrap_principal_diff(delta: i32, modulus: i32) -> i32 {
 
 /// Blindly estimates the integer wrap sheet `k_est` and unwrapped volume `u_est = y + M * k_est`
 /// from observed 3D volume `y` using 3D homogeneous-Neumann DCT-Poisson least-squares integration
-/// followed by exact integer lattice projection onto `y + M * Z` and 1-pass local boundary cleanup.
+/// followed by exact integer lattice projection onto `y + M * Z`.
 pub fn blind_unwrap_3d(y: &Tensor3D, jump_exp_q: u8) -> BlindUnwrapResult {
+    if y.validate().is_err() || jump_exp_q == 0 || jump_exp_q > y.bit_depth {
+        return BlindUnwrapResult {
+            k_est: vec![0; y.data.len()],
+            u_est: y.data.clone(),
+        };
+    }
     let modulus = 1_i32 << (jump_exp_q as u32);
     let frames = y.frames;
     let height = y.height;
@@ -187,7 +193,8 @@ pub struct SparseCarryEntry {
 /// matching `QuotientCarry.lean` (`carryResidual`).
 pub fn extract_sparse_carries(k_est: &[i32], u_hat: &[i32], jump_exp_q: u8) -> Vec<SparseCarryEntry> {
     assert_eq!(k_est.len(), u_hat.len());
-    let mod64 = 1_i64 << (jump_exp_q as u32);
+    let q_safe = jump_exp_q.clamp(1, 30);
+    let mod64 = 1_i64 << (q_safe as u32);
     let mut entries = Vec::new();
     for (idx, (&k, &uh)) in k_est.iter().zip(u_hat.iter()).enumerate() {
         let k_pred = (uh as i64).div_euclid(mod64);

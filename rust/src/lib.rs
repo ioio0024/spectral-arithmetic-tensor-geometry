@@ -46,17 +46,42 @@ pub struct Image2D {
 impl Image2D {
     /// Constructs a validated `Image2D` with bounds checking on dimensions and pixel range.
     pub fn new(height: usize, width: usize, bit_depth: u8, data: Vec<i32>) -> Result<Self, EncodeError> {
-        let tensor = Tensor3D::new(1, height, width, bit_depth, data)?;
-        Ok(Self {
-            height: tensor.height,
-            width: tensor.width,
-            bit_depth: tensor.bit_depth,
-            data: tensor.data,
-        })
+        let img = Self {
+            height,
+            width,
+            bit_depth,
+            data,
+        };
+        img.validate()?;
+        Ok(img)
+    }
+
+    /// Re-validates all dimension, bit-depth, and pixel range invariants (defending against
+    /// unvalidated struct-literal construction bypassing [`Image2D::new`]).
+    pub fn validate(&self) -> Result<(), EncodeError> {
+        if self.height == 0 || self.height > MAX_DIM || self.width == 0 || self.width > MAX_DIM {
+            return Err(EncodeError::InvalidDimensions);
+        }
+        if !matches!(self.bit_depth, 8 | 12 | 16) {
+            return Err(EncodeError::UnsupportedBitDepth(self.bit_depth));
+        }
+        let pixels = self
+            .height
+            .checked_mul(self.width)
+            .ok_or(EncodeError::InvalidDimensions)?;
+        if pixels > MAX_VOXELS || self.data.len() != pixels {
+            return Err(EncodeError::InvalidDimensions);
+        }
+        let peak = Tensor3D::peak_for_depth(self.bit_depth);
+        if self.data.iter().any(|&v| v < 0 || v > peak) {
+            return Err(EncodeError::SampleOutOfRange);
+        }
+        Ok(())
     }
 
     /// Converts a 2D image into a 1-frame `Tensor3D`.
     pub fn to_tensor3d(&self) -> Result<Tensor3D, EncodeError> {
+        self.validate()?;
         Tensor3D::new(1, self.height, self.width, self.bit_depth, self.data.clone())
     }
 }
@@ -80,30 +105,45 @@ impl Tensor3D {
         bit_depth: u8,
         data: Vec<i32>,
     ) -> Result<Self, EncodeError> {
-        if frames == 0 || frames > MAX_FRAMES || height == 0 || height > MAX_DIM || width == 0 || width > MAX_DIM {
-            return Err(EncodeError::InvalidDimensions);
-        }
-        if !matches!(bit_depth, 8 | 12 | 16) {
-            return Err(EncodeError::UnsupportedBitDepth(bit_depth));
-        }
-        let voxels = frames
-            .checked_mul(height)
-            .and_then(|v| v.checked_mul(width))
-            .ok_or(EncodeError::InvalidDimensions)?;
-        if voxels > MAX_VOXELS || data.len() != voxels {
-            return Err(EncodeError::InvalidDimensions);
-        }
-        let peak = Self::peak_for_depth(bit_depth);
-        if data.iter().any(|&v| v < 0 || v > peak) {
-            return Err(EncodeError::SampleOutOfRange);
-        }
-        Ok(Self {
+        let tensor = Self {
             frames,
             height,
             width,
             bit_depth,
             data,
-        })
+        };
+        tensor.validate()?;
+        Ok(tensor)
+    }
+
+    /// Re-validates all structural, bit-depth, voxel-budget, and `[0, peak]` sample invariants
+    /// (defending against unvalidated struct-literal construction bypassing [`Tensor3D::new`]).
+    pub fn validate(&self) -> Result<(), EncodeError> {
+        if self.frames == 0
+            || self.frames > MAX_FRAMES
+            || self.height == 0
+            || self.height > MAX_DIM
+            || self.width == 0
+            || self.width > MAX_DIM
+        {
+            return Err(EncodeError::InvalidDimensions);
+        }
+        if !matches!(self.bit_depth, 8 | 12 | 16) {
+            return Err(EncodeError::UnsupportedBitDepth(self.bit_depth));
+        }
+        let voxels = self
+            .frames
+            .checked_mul(self.height)
+            .and_then(|v| v.checked_mul(self.width))
+            .ok_or(EncodeError::InvalidDimensions)?;
+        if voxels > MAX_VOXELS || self.data.len() != voxels {
+            return Err(EncodeError::InvalidDimensions);
+        }
+        let peak = Self::peak_for_depth(self.bit_depth);
+        if self.data.iter().any(|&v| v < 0 || v > peak) {
+            return Err(EncodeError::SampleOutOfRange);
+        }
+        Ok(())
     }
 
     /// Maximum valid sample value `(1 << bit_depth) - 1`.
